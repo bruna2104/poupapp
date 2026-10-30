@@ -10,6 +10,7 @@
 | :--- | :--- | :--- | :--- |
 | **Infra & Database** | Conexão PDO, auto-migração, contingência e script SQL | `Concluído (M1)` | [`database/schema.md`](database/schema.md) |
 | **Minhas Metas** | Metas com barra de progresso, extrato de aportes e badges | `Concluído (M2)` | [`features/metas/spec.md`](features/metas/spec.md) |
+| **Relatório & Certificação** | Certificado consolidado para avaliação docente e PDF | `Concluído (M3)` | [`features/relatorio/spec.md`](features/relatorio/spec.md) |
 | **Autenticação (Auth)** | Cadastro, login com BCRYPT, sessão e perfil | `Implementado (Baseline)` | [`features/auth/spec.md`](features/auth/spec.md) |
 | **Simulador do Futuro** | Efeito do lanche e Regra 50-30-20 da mesada | `Implementado (Baseline)` | [`features/simulador/spec.md`](features/simulador/spec.md) |
 | **Quizzes & Gamificação**| Quizzes com feedback didático, pontuação e XP | `Implementado (Baseline)` | [`features/quizzes/spec.md`](features/quizzes/spec.md) |
@@ -31,6 +32,7 @@ specs/
 └── features/
     ├── auth/spec.md          # Especificação de Autenticação e Sessão
     ├── metas/spec.md         # Especificação de Metas e Aportes
+    ├── relatorio/spec.md     # Especificação do Relatório e Certificado Escolar
     ├── simulador/spec.md     # Especificação de Cálculos e Simulações
     ├── quizzes/spec.md       # Especificação do Motor de Quizzes
     ├── dicas/spec.md         # Especificação das Pílulas de Conteúdo
