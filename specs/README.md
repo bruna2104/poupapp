@@ -8,7 +8,7 @@
 
 | Módulo | Descrição | Status | Especificação |
 | :--- | :--- | :--- | :--- |
-| **Infra & Database** | Conexão PDO, auto-migração e contingência | `Estável` | [`database/schema.md`](database/schema.md) |
+| **Infra & Database** | Conexão PDO, auto-migração, contingência e script SQL | `Concluído (M1)` | [`database/schema.md`](database/schema.md) |
 | **Autenticação (Auth)** | Cadastro, login com BCRYPT, sessão e perfil | `Implementado (Baseline)` | [`features/auth/spec.md`](features/auth/spec.md) |
 | **Minhas Metas** | Metas com barra de progresso, aportes e badges | `Implementado (Baseline)` | [`features/metas/spec.md`](features/metas/spec.md) |
 | **Simulador do Futuro** | Efeito do lanche e Regra 50-30-20 da mesada | `Implementado (Baseline)` | [`features/simulador/spec.md`](features/simulador/spec.md) |
@@ -32,7 +32,7 @@ specs/
     ├── auth/spec.md          # Especificação de Autenticação e Sessão
     ├── metas/spec.md         # Especificação de Metas e Aportes
     ├── simulador/spec.md     # Especificação de Cálculos e Simulações
-    ├── quizzes/spec.md       # Especificação do Motor de Quizzes e Pontuação
+    ├── quizzes/spec.md       # Especificação do Motor de Quizzes
     ├── dicas/spec.md         # Especificação das Pílulas de Conteúdo
     ├── ranking/spec.md       # Especificação do Leaderboard Escolar
     └── sobre/spec.md         # Especificação da Apresentação Acadêmica (BNCC)
