@@ -11,6 +11,7 @@
 | **Infra & Database** | Conexão PDO, auto-migração, contingência e script SQL | `Concluído (M1)` | [`database/schema.md`](database/schema.md) |
 | **Minhas Metas** | Metas com barra de progresso, extrato de aportes e badges | `Concluído (M2)` | [`features/metas/spec.md`](features/metas/spec.md) |
 | **Relatório & Certificação** | Certificado consolidado para avaliação docente e PDF | `Concluído (M3)` | [`features/relatorio/spec.md`](features/relatorio/spec.md) |
+| **Suíte de Testes (QA)** | Test runner CLI nativo (Lint, Gamificação, Matemática, Hashing) | `Concluído (M4)` | [`architecture/testing.md`](architecture/testing.md) |
 | **Autenticação (Auth)** | Cadastro, login com BCRYPT, sessão e perfil | `Implementado (Baseline)` | [`features/auth/spec.md`](features/auth/spec.md) |
 | **Simulador do Futuro** | Efeito do lanche e Regra 50-30-20 da mesada | `Implementado (Baseline)` | [`features/simulador/spec.md`](features/simulador/spec.md) |
 | **Quizzes & Gamificação**| Quizzes com feedback didático, pontuação e XP | `Implementado (Baseline)` | [`features/quizzes/spec.md`](features/quizzes/spec.md) |
@@ -26,7 +27,8 @@
 specs/
 ├── README.md                 # Este índice geral e status dos módulos
 ├── architecture/
-│   └── stack.md              # Tecnologias, convenções e diretrizes de governança
+│   ├── stack.md              # Tecnologias, convenções e diretrizes de governança
+│   └── testing.md            # Automação de testes em CLI (T1 a T4)
 ├── database/
 │   └── schema.md             # Modelagem de dados, tabelas e integridade relacional
 └── features/

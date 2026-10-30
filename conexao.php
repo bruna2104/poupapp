@@ -1,7 +1,10 @@
 <?php
 // Inicia a sessão se ainda não tiver sido iniciada
 if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+    if (php_sapi_name() === 'cli' && (!session_save_path() || !@is_writable(session_save_path()))) {
+        @session_save_path(sys_get_temp_dir());
+    }
+    @session_start();
 }
 
 $host = 'localhost';
@@ -115,5 +118,31 @@ function calcular_nivel($xp) {
         return ['titulo' => 'Poupador Consciente', 'badge' => '🌱', 'cor' => '#22c55e'];
     } else {
         return ['titulo' => 'Iniciante nas Finanças', 'badge' => '⭐', 'cor' => '#f59e0b'];
+    }
+}
+
+/**
+ * Função para simular investimento com juros compostos e aportes mensais
+ */
+if (!function_exists('simular_investimento')) {
+    function simular_investimento($aporte_mensal, $meses, $taxa = 0.008) {
+        $acumulado = 0;
+        for ($i = 1; $i <= $meses; $i++) {
+            $acumulado = ($acumulado + $aporte_mensal) * (1 + $taxa);
+        }
+        return $acumulado;
+    }
+}
+
+/**
+ * Função para calcular a divisão orçamentária da Regra 50-30-20
+ */
+if (!function_exists('calcular_regra_50_30_20')) {
+    function calcular_regra_50_30_20($renda_mensal) {
+        return [
+            'necessidades' => $renda_mensal * 0.50,
+            'desejos' => $renda_mensal * 0.30,
+            'futuro' => $renda_mensal * 0.20,
+        ];
     }
 }

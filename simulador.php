@@ -14,12 +14,14 @@ $valor_mensal_equivalente = $valor_diario * $dias_mes;
 $taxa_mensal = 0.008;
 
 // Função juros compostos com aportes mensais
-function simular_investimento($aporte_mensal, $meses, $taxa) {
-    $acumulado = 0;
-    for ($i = 1; $i <= $meses; $i++) {
-        $acumulado = ($acumulado + $aporte_mensal) * (1 + $taxa);
+if (!function_exists('simular_investimento')) {
+    function simular_investimento($aporte_mensal, $meses, $taxa) {
+        $acumulado = 0;
+        for ($i = 1; $i <= $meses; $i++) {
+            $acumulado = ($acumulado + $aporte_mensal) * (1 + $taxa);
+        }
+        return $acumulado;
     }
-    return $acumulado;
 }
 
 $total_guardado_6m = $valor_mensal_equivalente * 6;
