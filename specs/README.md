@@ -1,0 +1,39 @@
+# 💡 PoupApp - Central de Especificações Técnicas (Specs)
+
+> **Contexto:** Trabalho Acadêmico Universitário de Educação Financeira voltado para estudantes do Ensino Médio (alinhado às competências da BNCC).
+
+---
+
+## 📌 Status Geral dos Módulos
+
+| Módulo | Descrição | Status | Especificação |
+| :--- | :--- | :--- | :--- |
+| **Infra & Database** | Conexão PDO, auto-migração e contingência | `Estável` | [`database/schema.md`](database/schema.md) |
+| **Autenticação (Auth)** | Cadastro, login com BCRYPT, sessão e perfil | `Implementado (Baseline)` | [`features/auth/spec.md`](features/auth/spec.md) |
+| **Minhas Metas** | Metas com barra de progresso, aportes e badges | `Implementado (Baseline)` | [`features/metas/spec.md`](features/metas/spec.md) |
+| **Simulador do Futuro** | Efeito do lanche e Regra 50-30-20 da mesada | `Implementado (Baseline)` | [`features/simulador/spec.md`](features/simulador/spec.md) |
+| **Quizzes & Gamificação**| Quizzes com feedback didático, pontuação e XP | `Implementado (Baseline)` | [`features/quizzes/spec.md`](features/quizzes/spec.md) |
+| **Dicas Financeiras** | Pílulas de microlearning, filtros e desafios | `Implementado (Baseline)` | [`features/dicas/spec.md`](features/dicas/spec.md) |
+| **Ranking da Turma** | Pódio e tabela de líderes por XP acumulado | `Implementado (Baseline)` | [`features/ranking/spec.md`](features/ranking/spec.md) |
+| **Documentação BNCC** | Página institucional de avaliação acadêmica | `Implementado (Baseline)` | [`features/sobre/spec.md`](features/sobre/spec.md) |
+
+---
+
+## 🏛️ Estrutura da Central de Specs
+
+```text
+specs/
+├── README.md                 # Este índice geral e status dos módulos
+├── architecture/
+│   └── stack.md              # Tecnologias, convenções e diretrizes de governança
+├── database/
+│   └── schema.md             # Modelagem de dados, tabelas e integridade relacional
+└── features/
+    ├── auth/spec.md          # Especificação de Autenticação e Sessão
+    ├── metas/spec.md         # Especificação de Metas e Aportes
+    ├── simulador/spec.md     # Especificação de Cálculos e Simulações
+    ├── quizzes/spec.md       # Especificação do Motor de Quizzes e Pontuação
+    ├── dicas/spec.md         # Especificação das Pílulas de Conteúdo
+    ├── ranking/spec.md       # Especificação do Leaderboard Escolar
+    └── sobre/spec.md         # Especificação da Apresentação Acadêmica (BNCC)
+```
