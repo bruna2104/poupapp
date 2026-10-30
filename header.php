@@ -48,6 +48,9 @@ $pagina_atual = basename($_SERVER['PHP_SELF']);
         <a href="dicas.php" class="<?php echo in_array($pagina_atual, ['dicas.php', 'ver_dica.php']) ? 'active' : ''; ?>">
             <span>💡</span> Dicas Financeiras
         </a>
+        <a href="relatorio.php" class="<?php echo $pagina_atual === 'relatorio.php' ? 'active' : ''; ?>">
+            <span>📄</span> Meu Relatório
+        </a>
         <div class="nav-divider"></div>
         <a href="sobre.php" class="<?php echo $pagina_atual === 'sobre.php' ? 'active' : ''; ?>" style="color: var(--azul); font-weight: 700;">
             <span>🎓</span> Sobre o Projeto (BNCC)
