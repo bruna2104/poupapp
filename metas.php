@@ -18,6 +18,17 @@ if (!isset($_SESSION['guest_metas'])) {
         ]
     ];
 }
+if (!isset($_SESSION['aportes'])) {
+    $_SESSION['aportes'] = [
+        1 => [
+            [
+                'meta_id' => 1,
+                'valor' => 120.00,
+                'criado_em' => date('Y-m-d H:i:s', strtotime('-2 days'))
+            ]
+        ]
+    ];
+}
 
 // 1. Processamento de Aporte ou Nova Meta
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -28,10 +39,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $novo_aporte = floatval($_POST['novo_aporte'] ?? 0);
 
         if ($novo_aporte > 0) {
+            $data_agora = date('Y-m-d H:i:s');
             if ($pdo && $usuario_id) {
                 // Atualiza no banco
                 $stmt = $pdo->prepare("UPDATE metas SET valor_guardado = valor_guardado + ? WHERE id = ? AND usuario_id = ?");
                 $stmt->execute([$novo_aporte, $meta_id, $usuario_id]);
+
+                // Insere registro no histórico de aportes
+                $stmt_ap = $pdo->prepare("INSERT INTO aportes (meta_id, valor, criado_em) VALUES (?, ?, ?)");
+                $stmt_ap->execute([$meta_id, $novo_aporte, $data_agora]);
 
                 // Bônus de XP pelo hábito de poupar
                 $stmt_xp = $pdo->prepare("UPDATE usuarios SET xp = xp + 15 WHERE id = ?");
@@ -45,6 +61,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         break;
                     }
                 }
+                if (!isset($_SESSION['aportes'])) {
+                    $_SESSION['aportes'] = [];
+                }
+                if (!isset($_SESSION['aportes'][$meta_id])) {
+                    $_SESSION['aportes'][$meta_id] = [];
+                }
+                $_SESSION['aportes'][$meta_id][] = [
+                    'meta_id' => $meta_id,
+                    'valor' => $novo_aporte,
+                    'criado_em' => $data_agora
+                ];
                 $_SESSION['usuario_xp'] = ($_SESSION['usuario_xp'] ?? 0) + 15;
             }
             $msg_sucesso = "🎉 Parabéns! Você guardou R$ " . number_format($novo_aporte, 2, ',', '.') . " e ganhou +15 XP!";
@@ -58,9 +85,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $inicial = floatval($_POST['valor_inicial'] ?? 0);
 
         if (!empty($nome_nova) && $total_novo > 0) {
+            $data_agora = date('Y-m-d H:i:s');
             if ($pdo && $usuario_id) {
                 $stmt = $pdo->prepare("INSERT INTO metas (usuario_id, nome, valor_total, valor_guardado, aporte_mensal) VALUES (?, ?, ?, ?, ?)");
                 $stmt->execute([$usuario_id, $nome_nova, $total_novo, $inicial, $aporte_mensal_novo]);
+                $nova_meta_id = (int)$pdo->lastInsertId();
+
+                if ($inicial > 0 && $nova_meta_id) {
+                    $stmt_ap = $pdo->prepare("INSERT INTO aportes (meta_id, valor, criado_em) VALUES (?, ?, ?)");
+                    $stmt_ap->execute([$nova_meta_id, $inicial, $data_agora]);
+                }
 
                 // XP por planejar meta
                 $stmt_xp = $pdo->prepare("UPDATE usuarios SET xp = xp + 20 WHERE id = ?");
@@ -75,6 +109,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     'valor_guardado' => $inicial,
                     'aporte_mensal' => $aporte_mensal_novo
                 ];
+                if ($inicial > 0) {
+                    if (!isset($_SESSION['aportes'])) {
+                        $_SESSION['aportes'] = [];
+                    }
+                    if (!isset($_SESSION['aportes'][$novo_id])) {
+                        $_SESSION['aportes'][$novo_id] = [];
+                    }
+                    $_SESSION['aportes'][$novo_id][] = [
+                        'meta_id' => $novo_id,
+                        'valor' => $inicial,
+                        'criado_em' => $data_agora
+                    ];
+                }
                 $_SESSION['usuario_xp'] = ($_SESSION['usuario_xp'] ?? 0) + 20;
             }
             $msg_sucesso = "🎯 Nova meta \"$nome_nova\" criada com sucesso! (+20 XP)";
@@ -84,8 +131,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 
-// 2. Busca as metas existentes
+// 2. Busca as metas existentes e histórico de aportes
 $lista_metas = [];
+$aportes_por_meta = [];
+
 if ($pdo && $usuario_id) {
     $stmt = $pdo->prepare("SELECT * FROM metas WHERE usuario_id = ? ORDER BY id DESC");
     $stmt->execute([$usuario_id]);
@@ -95,12 +144,37 @@ if ($pdo && $usuario_id) {
     if (empty($lista_metas)) {
         $stmt_init = $pdo->prepare("INSERT INTO metas (usuario_id, nome, valor_total, valor_guardado, aporte_mensal) VALUES (?, ?, ?, ?, ?)");
         $stmt_init->execute([$usuario_id, 'Reserva de Emergência / Celular', 350.00, 120.00, 40.00]);
+        $initial_id = (int)$pdo->lastInsertId();
+        if ($initial_id) {
+            try {
+                $stmt_ap = $pdo->prepare("INSERT INTO aportes (meta_id, valor, criado_em) VALUES (?, ?, ?)");
+                $stmt_ap->execute([$initial_id, 120.00, date('Y-m-d H:i:s')]);
+            } catch (Exception $e) {}
+        }
 
         $stmt->execute([$usuario_id]);
         $lista_metas = $stmt->fetchAll();
     }
+
+    if (!empty($lista_metas)) {
+        $meta_ids = array_column($lista_metas, 'id');
+        if (!empty($meta_ids)) {
+            try {
+                $in = implode(',', array_fill(0, count($meta_ids), '?'));
+                $stmt_aportes = $pdo->prepare("SELECT * FROM aportes WHERE meta_id IN ($in) ORDER BY criado_em DESC, id DESC");
+                $stmt_aportes->execute($meta_ids);
+                $todos_aportes = $stmt_aportes->fetchAll();
+                foreach ($todos_aportes as $ap) {
+                    $aportes_por_meta[$ap['meta_id']][] = $ap;
+                }
+            } catch (Exception $e) {
+                $aportes_por_meta = [];
+            }
+        }
+    }
 } else {
     $lista_metas = $_SESSION['guest_metas'];
+    $aportes_por_meta = $_SESSION['aportes'] ?? [];
 }
 
 // Total geral guardado para desbloqueio de badges
@@ -229,6 +303,47 @@ foreach ($lista_metas as $m) {
                     </button>
                 </form>
                 <?php endif; ?>
+
+                <!-- Histórico de Aportes -->
+                <?php
+                $meta_id = $meta['id'];
+                $historico = $aportes_por_meta[$meta_id] ?? [];
+                if (!empty($historico) && !($pdo && $usuario_id)) {
+                    $historico = array_reverse($historico);
+                }
+                ?>
+                <details class="historico-aportes" open style="margin-top: 20px; border-top: 1px dashed #e2e8f0; padding-top: 14px;">
+                    <summary style="font-size: 0.92rem; font-weight: 700; color: #334155; cursor: pointer; user-select: none; outline: none; display: flex; align-items: center; justify-content: space-between;">
+                        <span>📜 Histórico de Aportes</span>
+                        <span style="font-size: 0.78rem; background: #e2e8f0; color: #475569; padding: 2px 8px; border-radius: 12px; font-weight: 600;">
+                            <?php echo count($historico); ?> <?php echo count($historico) === 1 ? 'aporte' : 'aportes'; ?>
+                        </span>
+                    </summary>
+
+                    <div style="margin-top: 12px;">
+                        <?php if (empty($historico)): ?>
+                            <p style="color: #94a3b8; font-size: 0.88rem; font-style: italic; margin: 8px 0 2px 0;">
+                                Nenhum aporte registrado ainda nesta meta.
+                            </p>
+                        <?php else: ?>
+                            <div style="display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; padding-right: 4px;">
+                                <?php foreach ($historico as $ap): 
+                                    $data_formatada = !empty($ap['criado_em']) ? date('d/m/Y H:i', strtotime($ap['criado_em'])) : date('d/m/Y H:i');
+                                    $valor_formatado = number_format((float)$ap['valor'], 2, ',', '.');
+                                ?>
+                                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.88rem;">
+                                        <span style="color: #64748b; font-size: 0.82rem; display: flex; align-items: center; gap: 6px;">
+                                            <span>🕒</span> <?php echo $data_formatada; ?>
+                                        </span>
+                                        <strong style="color: #166534; background: #dcfce7; padding: 2px 8px; border-radius: 6px; font-size: 0.88rem;">
+                                            + R$ <?php echo $valor_formatado; ?>
+                                        </strong>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </details>
             </section>
         <?php endforeach; ?>
 

@@ -13,6 +13,7 @@ Permitir que os estudantes definam metas financeiras concretas (tênis, formatur
   - *Clube dos 100*: R$ 100 acumulados.
   - *Visionário*: 2 ou mais metas criadas.
   - *Mestre da Poupança*: 100% de uma meta atingida.
+- **RF-06 (Extrato de Aportes):** Histórico visual detalhado dos depósitos com data/hora formatada (`d/m/Y H:i`) e valor em `R$ XX,XX`, com suporte a banco de dados e contingência em sessão.
 
 ## 3. Arquivos de Referência
 - `metas.php`

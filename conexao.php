@@ -50,6 +50,14 @@ try {
             FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
         ) ENGINE=InnoDB;
 
+        CREATE TABLE IF NOT EXISTS aportes (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            meta_id INT NOT NULL,
+            valor DECIMAL(10,2) NOT NULL,
+            criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (meta_id) REFERENCES metas(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB;
+
         CREATE TABLE IF NOT EXISTS historico_quiz (
             id INT AUTO_INCREMENT PRIMARY KEY,
             usuario_id INT NULL,
