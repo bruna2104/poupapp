@@ -8,6 +8,7 @@
 
 | Módulo | Descrição | Status | Especificação |
 | :--- | :--- | :--- | :--- |
+| **Página Inicial (Home)** | Redesign minimalista "Jovem Adulto" (Fintech/Clean) | `Concluído` | [`features/home/spec.md`](features/home/spec.md) |
 | **Infra & Database** | Conexão PDO, auto-migração, contingência e script SQL | `Concluído (M1)` | [`database/schema.md`](database/schema.md) |
 | **Minhas Metas** | Metas com barra de progresso, extrato de aportes e badges | `Concluído (M2)` | [`features/metas/spec.md`](features/metas/spec.md) |
 | **Relatório & Certificação** | Certificado consolidado para avaliação docente e PDF | `Concluído (M3)` | [`features/relatorio/spec.md`](features/relatorio/spec.md) |
@@ -32,6 +33,7 @@ specs/
 ├── database/
 │   └── schema.md             # Modelagem de dados, tabelas e integridade relacional
 └── features/
+    ├── home/spec.md          # Especificação da Home Minimalista "Jovem Adulto"
     ├── auth/spec.md          # Especificação de Autenticação e Sessão
     ├── metas/spec.md         # Especificação de Metas e Aportes
     ├── relatorio/spec.md     # Especificação do Relatório e Certificado Escolar
