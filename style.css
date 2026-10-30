@@ -2,8 +2,8 @@
    0. PALETA DE CORES (VARIÁVEIS)
    ========================================== */
 :root {
-    --azul: #24467d;         /* cabeçalho, nav ativo, realces azuis */
-    --azul-escuro: #1e3c72;  /* gradientes e rodapé */
+    --azul: #0f172a;         /* azul ardósia escuro / noite */
+    --azul-escuro: #1e293b;  /* azul ardósia profundo */
     --verde: #22c55e;        /* cor principal (botões, sucesso, ativo) */
     --verde-escuro: #16a34a; /* hover dos elementos verdes */
     --laranja: #f59e0b;      /* destaque de dicas / XP */
@@ -62,7 +62,7 @@ body {
     align-items: center;
     margin-bottom: 25px;
     position: relative;
-    box-shadow: 0 4px 15px rgba(30, 60, 114, 0.15);
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.15);
 }
 
 .header-brand {
@@ -312,6 +312,31 @@ body {
 }
 
 .btn-primary:active {
+    transform: scale(0.99);
+}
+
+.btn-secondary {
+    background-color: var(--azul);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.btn-secondary:hover {
+    background-color: var(--azul-escuro);
+}
+
+.btn-secondary:active {
     transform: scale(0.99);
 }
 
