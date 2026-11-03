@@ -1011,7 +1011,7 @@ if ($pdo) {
                     <span class="hero-badge">Educação Financeira • Ensino Médio</span>
                 </div>
                 <h1 class="hero-title">
-                    Do primeiro bico à sua independência: <span class="hero-highlight">aprenda a cuidar do seu dinheiro</span> antes que a vida adulta te cobre.
+                    Do primeiro freelance à sua independência: <span class="hero-highlight">aprenda a cuidar do seu dinheiro</span> antes que a vida adulta te cobre.
                 </h1>
                 <p class="hero-text">
                     Metas reais, simulações sem complicação e hábitos práticos para você conquistar sua liberdade financeira sem passar aperto.
@@ -1153,7 +1153,7 @@ if ($pdo) {
                 <div class="fase-grid">
                     <div class="fase-card">
                         <span class="fase-icon">🎒</span>
-                        <h3>Mesada & Bicos</h3>
+                        <h3>Mesada & Freelances</h3>
                         <p>Parar de ver o dinheiro evaporar no primeiro final de semana.</p>
                     </div>
                     <div class="fase-card">
@@ -1272,7 +1272,7 @@ if ($pdo) {
                         <span class="dica-pill">Regra dos 10% • Hábito de Ouro</span>
                         <h3>Pague a si mesmo primeiro</h3>
                         <p>
-                            Guarde pelo menos <strong>10% de qualquer mesada ou bico</strong> antes de começar a gastar. Esse hábito simples cria sua reserva pessoal e evita aperto nos momentos inesperados.
+                            Guarde pelo menos <strong>10% de qualquer mesada, freelance ou renda extra</strong> antes de começar a gastar. Esse hábito simples cria sua reserva pessoal e evita aperto nos momentos inesperados.
                         </p>
                         <div class="dica-exemplo-inline">
                             <span>Exemplo: R$ 200 de renda</span>

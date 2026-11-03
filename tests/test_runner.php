@@ -9,6 +9,7 @@
  * - T2: Teste unitário de limites da função calcular_nivel($xp) (0, 39, 40, 99, 100, 199, 200).
  * - T3: Teste de precisão matemática dos juros compostos e da divisão proporcional 50-30-20.
  * - T4: Teste de segurança de credenciais com password_hash() e password_verify().
+ * - T5: Validação do módulo de microempreendedorismo (negocios.php, precificação, margem e vocabulário).
  */
 
 declare(strict_types=1);
@@ -278,6 +279,51 @@ $runner->assert("Ambos os hashes distintos validam com sucesso a mesma senha", p
 $senhaComplexa = 'Educação!Financ€ira@2026_#$*';
 $hashComplexo = password_hash($senhaComplexa, PASSWORD_DEFAULT);
 $runner->assert("Suporte completo a caracteres especiais e UTF-8 acentuado", password_verify($senhaComplexa, $hashComplexo));
+
+// =============================================================================
+// TESTE 5: Microempreendedorismo Escolar (negocios.php, precificação e vocabulário)
+// =============================================================================
+$runner->suite('T5', 'Microempreendedorismo Escolar & Vitrine de Negócios', 'Valida integridade de negocios.php, cálculo de margem/reinvestimento e vocabulário formal');
+
+// 5.1 Verificação direta de existencia e linter de negocios.php
+$negociosFile = $baseDir . DIRECTORY_SEPARATOR . 'negocios.php';
+$runner->assert("Arquivo negocios.php existe no projeto", file_exists($negociosFile));
+
+$cmdNegocios = escapeshellarg(PHP_BINARY) . ' -l ' . escapeshellarg($negociosFile) . ' 2>&1';
+$outNegocios = [];
+$codeNegocios = 0;
+exec($cmdNegocios, $outNegocios, $codeNegocios);
+$runner->assert("negocios.php aprovado sem erros de sintaxe no linter", $codeNegocios === 0, trim(implode(' ', $outNegocios)));
+
+// 5.2 Validação da função calcular_lucro_negocio()
+$calcBrigadeiro = calcular_lucro_negocio(1.40, 3.50);
+$runner->assertEqual("Brigadeiro (Custo R$ 1,40 / Venda R$ 3,50): Lucro R$ 2,10", 2.10, $calcBrigadeiro['lucro_unitario']);
+$runner->assertEqual("Brigadeiro: Margem de Lucro 60.0%", 60.0, $calcBrigadeiro['margem_lucro']);
+$runner->assertEqual("Brigadeiro: 50% Capital de Giro = R$ 1,05", 1.05, $calcBrigadeiro['reinvestimento_negocio']);
+$runner->assertEqual("Brigadeiro: 50% Meta no PoupApp = R$ 1,05", 1.05, $calcBrigadeiro['reinvestimento_meta']);
+
+// Caso Rifa de Formatura (Custo R$ 0,00 / Venda R$ 10,00)
+$calcRifa = calcular_lucro_negocio(0.00, 10.00);
+$runner->assertEqual("Rifa (Custo R$ 0,00 / Venda R$ 10,00): Lucro R$ 10,00", 10.00, $calcRifa['lucro_unitario']);
+$runner->assertEqual("Rifa: Margem de Lucro 100.0%", 100.0, $calcRifa['margem_lucro']);
+$runner->assertEqual("Rifa: 50% Reinvestimento Giro = R$ 5,00", 5.00, $calcRifa['reinvestimento_negocio']);
+$runner->assertEqual("Rifa: 50% Reinvestimento Meta = R$ 5,00", 5.00, $calcRifa['reinvestimento_meta']);
+
+// Caso Preço igual ao Custo (Lucro zero)
+$calcZero = calcular_lucro_negocio(2.00, 2.00);
+$runner->assertEqual("Margem Zero (Custo R$ 2,00 / Venda R$ 2,00): Lucro R$ 0,00", 0.00, $calcZero['lucro_unitario']);
+$runner->assertEqual("Margem Zero: Margem de Lucro 0.0%", 0.0, $calcZero['margem_lucro']);
+
+// 5.3 Validação de ausência do termo informal 'bico'/'bicos' nas telas principais
+$arquivosVerificarVocabulario = ['index.php', 'simulador.php', 'ver_dica.php', 'negocios.php'];
+foreach ($arquivosVerificarVocabulario as $arqNome) {
+    $caminhoArq = $baseDir . DIRECTORY_SEPARATOR . $arqNome;
+    if (file_exists($caminhoArq)) {
+        $conteudo = file_get_contents($caminhoArq);
+        $temBico = preg_match('/\bbicos?\b/ui', $conteudo);
+        $runner->assert("Vocabulário adequado em {$arqNome} (sem gírias informais 'bico'/'bicos')", !$temBico);
+    }
+}
 
 // Finaliza a suíte e encerra com código de saída correto
 $exitCode = $runner->summarize();

@@ -70,6 +70,20 @@ try {
             total_perguntas INT NOT NULL,
             data_conclusao TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ) ENGINE=InnoDB;
+
+        CREATE TABLE IF NOT EXISTS produtos_negocio (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            usuario_id INT NULL,
+            titulo VARCHAR(150) NOT NULL,
+            descricao TEXT NULL,
+            categoria VARCHAR(50) NOT NULL,
+            custo_unitario DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+            preco_venda DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+            contato VARCHAR(100) NOT NULL,
+            turma VARCHAR(50) NOT NULL,
+            criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL
+        ) ENGINE=InnoDB;
     ");
 
 } catch (Exception $e) {
@@ -143,6 +157,27 @@ if (!function_exists('calcular_regra_50_30_20')) {
             'necessidades' => $renda_mensal * 0.50,
             'desejos' => $renda_mensal * 0.30,
             'futuro' => $renda_mensal * 0.20,
+        ];
+    }
+}
+
+/**
+ * Função para calcular lucro, margem e recomendação de reinvestimento (50% Negócio / 50% Meta)
+ */
+if (!function_exists('calcular_lucro_negocio')) {
+    function calcular_lucro_negocio(float $custo_unitario, float $preco_venda): array {
+        $lucro_unitario = $preco_venda - $custo_unitario;
+        $margem_lucro = $preco_venda > 0 ? ($lucro_unitario / $preco_venda) * 100 : 0.0;
+        $reinvestimento_negocio = $lucro_unitario > 0 ? $lucro_unitario * 0.50 : 0.0;
+        $reinvestimento_meta = $lucro_unitario > 0 ? $lucro_unitario * 0.50 : 0.0;
+
+        return [
+            'custo_unitario' => round($custo_unitario, 2),
+            'preco_venda' => round($preco_venda, 2),
+            'lucro_unitario' => round($lucro_unitario, 2),
+            'margem_lucro' => round($margem_lucro, 1),
+            'reinvestimento_negocio' => round($reinvestimento_negocio, 2),
+            'reinvestimento_meta' => round($reinvestimento_meta, 2),
         ];
     }
 }

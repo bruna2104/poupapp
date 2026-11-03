@@ -5,10 +5,10 @@ Consolidar a `index.php` com estética minimalista "Jovem Adulto" (estilo Fintec
 
 ## 2. Requisitos de Design & UX
 - **RF-01 (Hero Clean & Conceitual):**
-  - Tipografia de alto impacto: *"Do primeiro bico à sua independência: aprenda a cuidar do seu dinheiro antes que a vida adulta te cobre."*
+  - Tipografia de alto impacto: *"Do primeiro freelance à sua independência: aprenda a cuidar do seu dinheiro antes que a vida adulta te cobre."*
   - 2 CTAs objetivos: Primário para Metas e Secundário para Simulador.
 - **RF-02 (Seção de Transição: "O que muda nessa fase?"):**
-  - Grid de 3 cards conceituais (Mesada & Bicos, Primeiro Trabalho, Faculdade & Liberdade).
+  - Grid de 3 cards conceituais (Mesada & Freelances, Primeiro Trabalho, Faculdade & Liberdade).
 - **RF-03 (Módulos Rápidos):**
   - 3 cartões modulares compactos com foco em usabilidade (Metas, Simulador e Quizzes).
 - **RF-04 (Insight do Dia - Pílula Minimalista):**

@@ -51,7 +51,7 @@ $dicas_conteudo = [
         'icone' => '📋',
         'texto' => [
             'Você já chegou no meio do mês sem saber onde foi parar a sua mesada? Esse é o sinal claro de que você precisa de clareza financeira.',
-            'Passo 1 — Entradas: anote tudo que entra (mesada, bico, jovem aprendiz, presentes em dinheiro).',
+            'Passo 1 — Entradas: anote tudo que entra (mesada, freelance, jovem aprendiz, presentes em dinheiro).',
             'Passo 2 — Saídas: durante 15 dias, anote absolutamente tudo: a bala de R$ 1, o lanche, a passagem, a assinatura de streaming. Você vai se surpreender com o que consome seu dinheiro.',
             'Passo 3 — Decisão: compare o que entra com o que sai e direcione pelo menos 20% para a sua meta antes de gastar com o resto.'
         ],

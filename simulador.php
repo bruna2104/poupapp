@@ -216,14 +216,14 @@ $futuro = $renda_mensal * 0.20;
 
                 <form method="GET" action="simulador.php" style="margin-bottom: 24px;">
                     <div class="form-group" style="max-width: 320px;">
-                        <label for="renda_mensal">Quanto você recebe por mês? (Mesada, bico, bolsa):</label>
+                        <label for="renda_mensal">Quanto você recebe por mês? (Mesada, freelance/renda extra, bolsa):</label>
                         <input type="number" step="10" min="20" max="10000" id="renda_mensal" name="renda_mensal" value="<?php echo number_format($renda_mensal, 2, '.', ''); ?>" onchange="this.form.submit()">
                     </div>
 
                     <div class="quick-badges">
                         <span style="font-size: 0.85rem; color: #64748b; align-self: center;">Exemplos comuns:</span>
                         <a href="simulador.php?renda_mensal=100" class="quick-badge-btn <?php echo ($renda_mensal == 100) ? 'selected' : ''; ?>">R$ 100 (Mesada básica)</a>
-                        <a href="simulador.php?renda_mensal=250" class="quick-badge-btn <?php echo ($renda_mensal == 250) ? 'selected' : ''; ?>">R$ 250 (Mesada + Bicos)</a>
+                        <a href="simulador.php?renda_mensal=250" class="quick-badge-btn <?php echo ($renda_mensal == 250) ? 'selected' : ''; ?>">R$ 250 (Mesada + Freelances)</a>
                         <a href="simulador.php?renda_mensal=700" class="quick-badge-btn <?php echo ($renda_mensal == 700) ? 'selected' : ''; ?>">R$ 700 (Jovem Aprendiz / Estágio)</a>
                     </div>
                 </form>

@@ -39,6 +39,9 @@ $pagina_atual = basename($_SERVER['PHP_SELF']);
         <a href="simulador.php" class="<?php echo $pagina_atual === 'simulador.php' ? 'active' : ''; ?>">
             <span>🚀</span> Simulador do Futuro
         </a>
+        <a href="negocios.php" class="<?php echo $pagina_atual === 'negocios.php' ? 'active' : ''; ?>">
+            <span>💼</span> Meu Negócio
+        </a>
         <a href="quizzes.php" class="<?php echo in_array($pagina_atual, ['quizzes.php', 'jogar_quiz.php']) ? 'active' : ''; ?>">
             <span>🏆</span> Quizzes & Desafios
         </a>
