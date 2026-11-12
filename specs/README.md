@@ -9,6 +9,7 @@
 | Módulo | Descrição | Status | Especificação |
 | :--- | :--- | :--- | :--- |
 | **Página Inicial (Home)** | Redesign minimalista "Jovem Adulto" (Fintech/Clean) | `Concluído` | [`features/home/spec.md`](features/home/spec.md) |
+| **Vitrine Empreendedora** | Meu Primeiro Negócio (Mural escolar + Calculadora de Lucro) | `Concluído` | [`features/empreendedorismo/spec.md`](features/empreendedorismo/spec.md) |
 | **Infra & Database** | Conexão PDO, auto-migração, contingência e script SQL | `Concluído (M1)` | [`database/schema.md`](database/schema.md) |
 | **Minhas Metas** | Metas com barra de progresso, extrato de aportes e badges | `Concluído (M2)` | [`features/metas/spec.md`](features/metas/spec.md) |
 | **Relatório & Certificação** | Certificado consolidado para avaliação docente e PDF | `Concluído (M3)` | [`features/relatorio/spec.md`](features/relatorio/spec.md) |
@@ -29,11 +30,12 @@ specs/
 ├── README.md                 # Este índice geral e status dos módulos
 ├── architecture/
 │   ├── stack.md              # Tecnologias, convenções e diretrizes de governança
-│   └── testing.md            # Automação de testes em CLI (T1 a T4)
+│   └── testing.md            # Automação de testes em CLI (T1 a T5)
 ├── database/
 │   └── schema.md             # Modelagem de dados, tabelas e integridade relacional
 └── features/
     ├── home/spec.md          # Especificação da Home Minimalista "Jovem Adulto"
+    ├── empreendedorismo/spec.md # Especificação da Vitrine Escolar e Lucro
     ├── auth/spec.md          # Especificação de Autenticação e Sessão
     ├── metas/spec.md         # Especificação de Metas e Aportes
     ├── relatorio/spec.md     # Especificação do Relatório e Certificado Escolar
