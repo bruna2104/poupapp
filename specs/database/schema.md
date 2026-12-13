@@ -1,7 +1,10 @@
 # 🗄️ Esquema de Dados e Banco de Dados - PoupApp
 
-## 1. Conexão e Auto-Migração
-A conexão é centralizada em `conexao.php`. O script executa a verificação e auto-criação do banco `poupapp` e das tabelas na primeira requisição, garantindo funcionamento "plug-and-play" no XAMPP.
+## 1. Conexão, Auto-Migração e Compatibilidade Legada
+A conexão é centralizada em `conexao.php`. O script executa:
+1. Auto-criação do banco `poupapp` e criação individual de cada tabela (`usuarios`, `metas`, `aportes`, `historico_quiz`, `produtos_negocio`) com fallback resiliente caso tabelas legadas não suportem chaves estrangeiras.
+2. **Migração automática de colunas legadas (`ALTER TABLE`):** Caso o banco local já possua tabelas criadas em versões anteriores (ex: `usuarios` sem a coluna `xp` ou `criado_em`), o sistema inspeciona via `SHOW COLUMNS` e adiciona automaticamente as colunas ausentes sem perda de dados.
+3. **Auto-seeding de contas de demonstração:** Garante que os perfis acadêmicos de demonstração (`mariana.souza@escola.edu.br` e `lucas.silva@escola.edu.br`, senha `123456`) estejam disponíveis automaticamente para testes em `login.php`.
 
 ---
 

@@ -31,60 +31,176 @@ try {
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
     ]);
 
-    // 3. Cria automaticamente as tabelas necessárias se não existirem
-    $pdo->exec("
-        CREATE TABLE IF NOT EXISTS usuarios (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            nome VARCHAR(100) NOT NULL,
-            email VARCHAR(150) NOT NULL UNIQUE,
-            senha VARCHAR(255) NOT NULL,
-            xp INT DEFAULT 0,
-            criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        ) ENGINE=InnoDB;
+    // 3. Cria automaticamente as tabelas necessárias se não existirem (individualmente com fallback sem FK)
+    $tabelas = [
+        'usuarios' => [
+            'primary' => "CREATE TABLE IF NOT EXISTS usuarios (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                nome VARCHAR(100) NOT NULL,
+                email VARCHAR(150) NOT NULL UNIQUE,
+                senha VARCHAR(255) NOT NULL,
+                xp INT DEFAULT 0,
+                criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB",
+            'fallback' => null,
+        ],
+        'metas' => [
+            'primary' => "CREATE TABLE IF NOT EXISTS metas (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                usuario_id INT NULL,
+                nome VARCHAR(100) NOT NULL,
+                valor_total DECIMAL(10,2) NOT NULL,
+                valor_guardado DECIMAL(10,2) DEFAULT 0.00,
+                aporte_mensal DECIMAL(10,2) DEFAULT 0.00,
+                criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+            ) ENGINE=InnoDB",
+            'fallback' => "CREATE TABLE IF NOT EXISTS metas (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                usuario_id INT NULL,
+                nome VARCHAR(100) NOT NULL,
+                valor_total DECIMAL(10,2) NOT NULL,
+                valor_guardado DECIMAL(10,2) DEFAULT 0.00,
+                aporte_mensal DECIMAL(10,2) DEFAULT 0.00,
+                criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB",
+        ],
+        'aportes' => [
+            'primary' => "CREATE TABLE IF NOT EXISTS aportes (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                meta_id INT NOT NULL,
+                valor DECIMAL(10,2) NOT NULL,
+                criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (meta_id) REFERENCES metas(id) ON DELETE CASCADE
+            ) ENGINE=InnoDB",
+            'fallback' => "CREATE TABLE IF NOT EXISTS aportes (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                meta_id INT NOT NULL,
+                valor DECIMAL(10,2) NOT NULL,
+                criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB",
+        ],
+        'historico_quiz' => [
+            'primary' => "CREATE TABLE IF NOT EXISTS historico_quiz (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                usuario_id INT NULL,
+                quiz_id INT NOT NULL,
+                xp_ganho INT NOT NULL,
+                acertos INT NOT NULL,
+                total_perguntas INT NOT NULL,
+                data_conclusao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL
+            ) ENGINE=InnoDB",
+            'fallback' => "CREATE TABLE IF NOT EXISTS historico_quiz (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                usuario_id INT NULL,
+                quiz_id INT NOT NULL,
+                xp_ganho INT NOT NULL,
+                acertos INT NOT NULL,
+                total_perguntas INT NOT NULL,
+                data_conclusao TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB",
+        ],
+        'produtos_negocio' => [
+            'primary' => "CREATE TABLE IF NOT EXISTS produtos_negocio (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                usuario_id INT NULL,
+                titulo VARCHAR(150) NOT NULL,
+                descricao TEXT NULL,
+                categoria VARCHAR(50) NOT NULL,
+                custo_unitario DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+                preco_venda DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+                contato VARCHAR(100) NOT NULL,
+                turma VARCHAR(50) NOT NULL,
+                criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL
+            ) ENGINE=InnoDB",
+            'fallback' => "CREATE TABLE IF NOT EXISTS produtos_negocio (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                usuario_id INT NULL,
+                titulo VARCHAR(150) NOT NULL,
+                descricao TEXT NULL,
+                categoria VARCHAR(50) NOT NULL,
+                custo_unitario DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+                preco_venda DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+                contato VARCHAR(100) NOT NULL,
+                turma VARCHAR(50) NOT NULL,
+                criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB",
+        ],
+    ];
 
-        CREATE TABLE IF NOT EXISTS metas (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            usuario_id INT NULL,
-            nome VARCHAR(100) NOT NULL,
-            valor_total DECIMAL(10,2) NOT NULL,
-            valor_guardado DECIMAL(10,2) DEFAULT 0.00,
-            aporte_mensal DECIMAL(10,2) DEFAULT 0.00,
-            criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
-        ) ENGINE=InnoDB;
+    foreach ($tabelas as $sqls) {
+        try {
+            $pdo->exec($sqls['primary']);
+        } catch (PDOException $e) {
+            if (!empty($sqls['fallback'])) {
+                try {
+                    $pdo->exec($sqls['fallback']);
+                } catch (PDOException $eFallback) {
+                    // Continua inicialização mesmo se a tabela legada já existir com outro formato
+                }
+            }
+        }
+    }
 
-        CREATE TABLE IF NOT EXISTS aportes (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            meta_id INT NOT NULL,
-            valor DECIMAL(10,2) NOT NULL,
-            criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (meta_id) REFERENCES metas(id) ON DELETE CASCADE
-        ) ENGINE=InnoDB;
+    // 4. Migração automática de colunas legadas via SHOW COLUMNS
+    $migracoes = [
+        'usuarios' => [
+            'xp' => 'INT DEFAULT 0',
+            'criado_em' => 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP',
+        ],
+        'metas' => [
+            'usuario_id' => 'INT NULL',
+            'nome' => "VARCHAR(100) NOT NULL DEFAULT ''",
+            'valor_total' => 'DECIMAL(10,2) NOT NULL DEFAULT 0.00',
+            'valor_guardado' => 'DECIMAL(10,2) DEFAULT 0.00',
+            'aporte_mensal' => 'DECIMAL(10,2) DEFAULT 0.00',
+            'criado_em' => 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP',
+        ],
+    ];
 
-        CREATE TABLE IF NOT EXISTS historico_quiz (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            usuario_id INT NULL,
-            quiz_id INT NOT NULL,
-            xp_ganho INT NOT NULL,
-            acertos INT NOT NULL,
-            total_perguntas INT NOT NULL,
-            data_conclusao TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        ) ENGINE=InnoDB;
+    foreach ($migracoes as $tabela => $colunasEsperadas) {
+        try {
+            $stmtCols = $pdo->query("SHOW COLUMNS FROM `$tabela`");
+            $colunasExistentes = $stmtCols ? $stmtCols->fetchAll(PDO::FETCH_COLUMN, 0) : [];
+            foreach ($colunasEsperadas as $coluna => $definicao) {
+                if (!in_array($coluna, $colunasExistentes, true)) {
+                    try {
+                        $pdo->exec("ALTER TABLE `$tabela` ADD COLUMN `$coluna` $definicao");
+                    } catch (PDOException $eAlter) {
+                        // Evita interromper outras migrações caso uma coluna não possa ser alterada
+                    }
+                }
+            }
+        } catch (PDOException $eShow) {
+            // Ignora falha de inspeção caso a tabela não esteja acessível
+        }
+    }
 
-        CREATE TABLE IF NOT EXISTS produtos_negocio (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            usuario_id INT NULL,
-            titulo VARCHAR(150) NOT NULL,
-            descricao TEXT NULL,
-            categoria VARCHAR(50) NOT NULL,
-            custo_unitario DECIMAL(10,2) NOT NULL DEFAULT 0.00,
-            preco_venda DECIMAL(10,2) NOT NULL DEFAULT 0.00,
-            contato VARCHAR(100) NOT NULL,
-            turma VARCHAR(50) NOT NULL,
-            criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL
-        ) ENGINE=InnoDB;
-    ");
+    // 5. Auto-seeding seguro de contas de demonstração para login.php
+    try {
+        $contasDemo = [
+            ['nome' => 'Mariana Souza', 'email' => 'mariana.souza@escola.edu.br', 'xp' => 250],
+            ['nome' => 'Lucas Silva',   'email' => 'lucas.silva@escola.edu.br',   'xp' => 120],
+        ];
+        $stmtCheckDemo = $pdo->prepare("SELECT id FROM usuarios WHERE email = ?");
+        $stmtInsertDemo = $pdo->prepare("INSERT INTO usuarios (nome, email, senha, xp) VALUES (?, ?, ?, ?)");
+
+        foreach ($contasDemo as $demo) {
+            $stmtCheckDemo->execute([$demo['email']]);
+            if (!$stmtCheckDemo->fetch()) {
+                $stmtInsertDemo->execute([
+                    $demo['nome'],
+                    $demo['email'],
+                    password_hash('123456', PASSWORD_DEFAULT),
+                    $demo['xp'],
+                ]);
+            }
+        }
+    } catch (PDOException $eSeed) {
+        // Silencia erro de auto-seeding para não quebrar a aplicação
+    }
 
 } catch (Exception $e) {
     $db_erro = $e->getMessage();
@@ -101,13 +217,17 @@ function get_usuario_logado() {
     }
 
     if ($pdo) {
-        $stmt = $pdo->prepare("SELECT id, nome, email, xp FROM usuarios WHERE id = ?");
-        $stmt->execute([$_SESSION['usuario_id']]);
-        $user = $stmt->fetch();
-        if ($user) {
-            $_SESSION['usuario_xp'] = $user['xp'];
-            $_SESSION['usuario_nome'] = $user['nome'];
-            return $user;
+        try {
+            $stmt = $pdo->prepare("SELECT id, nome, email, xp FROM usuarios WHERE id = ?");
+            $stmt->execute([$_SESSION['usuario_id']]);
+            $user = $stmt->fetch();
+            if ($user) {
+                $_SESSION['usuario_xp'] = $user['xp'];
+                $_SESSION['usuario_nome'] = $user['nome'];
+                return $user;
+            }
+        } catch (PDOException $e) {
+            // Em caso de falha inesperada no PDO, recorre ao fallback de sessão
         }
     }
 

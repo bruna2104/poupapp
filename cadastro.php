@@ -26,30 +26,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $erro = 'A senha precisa ter pelo menos 6 caracteres.';
     } else {
         if ($pdo) {
-            // Verifica se e-mail já existe
-            $stmt = $pdo->prepare("SELECT id FROM usuarios WHERE email = ?");
-            $stmt->execute([$email]);
+            try {
+                // Verifica se e-mail já existe
+                $stmt = $pdo->prepare("SELECT id FROM usuarios WHERE email = ?");
+                $stmt->execute([$email]);
 
-            if ($stmt->fetch()) {
-                $erro = 'Esse e-mail já está cadastrado. Que tal fazer login?';
-            } else {
-                $senha_hash = password_hash($senha, PASSWORD_DEFAULT);
-                $stmt = $pdo->prepare("INSERT INTO usuarios (nome, email, senha, xp) VALUES (?, ?, ?, 10)");
-                $stmt->execute([$nome, $email, $senha_hash]);
+                if ($stmt->fetch()) {
+                    $erro = 'Esse e-mail já está cadastrado. Que tal fazer login?';
+                } else {
+                    $senha_hash = password_hash($senha, PASSWORD_DEFAULT);
+                    $stmt = $pdo->prepare("INSERT INTO usuarios (nome, email, senha, xp) VALUES (?, ?, ?, 10)");
+                    $stmt->execute([$nome, $email, $senha_hash]);
 
-                $novo_id = $pdo->lastInsertId();
+                    $novo_id = $pdo->lastInsertId();
 
-                // Cria uma meta padrão para o estudante começar
-                $stmt_meta = $pdo->prepare("INSERT INTO metas (usuario_id, nome, valor_total, valor_guardado, aporte_mensal) VALUES (?, ?, ?, ?, ?)");
-                $stmt_meta->execute([$novo_id, 'Reserva de Emergência / Celular', 300.00, 20.00, 30.00]);
+                    // Cria uma meta padrão para o estudante começar (isolada para não impedir o cadastro)
+                    try {
+                        $stmt_meta = $pdo->prepare("INSERT INTO metas (usuario_id, nome, valor_total, valor_guardado, aporte_mensal) VALUES (?, ?, ?, ?, ?)");
+                        $stmt_meta->execute([$novo_id, 'Reserva de Emergência / Celular', 300.00, 20.00, 30.00]);
+                    } catch (PDOException $eMeta) {
+                        // Não interrompe o cadastro caso a meta inicial falhe
+                    }
 
-                // Auto login
-                $_SESSION['usuario_id'] = $novo_id;
-                $_SESSION['usuario_nome'] = $nome;
-                $_SESSION['usuario_email'] = $email;
-                $_SESSION['usuario_xp'] = 10; // Bônus de boas-vindas!
+                    // Auto login
+                    $_SESSION['usuario_id'] = $novo_id;
+                    $_SESSION['usuario_nome'] = $nome;
+                    $_SESSION['usuario_email'] = $email;
+                    $_SESSION['usuario_xp'] = 10; // Bônus de boas-vindas!
 
-                $sucesso = true;
+                    $sucesso = true;
+                }
+            } catch (PDOException $e) {
+                $erro = 'Não foi possível concluir o cadastro no momento. Tente novamente em instantes.';
             }
         } else {
             // Se MySQL não estiver ativo, loga em modo convidado / sessão

@@ -17,20 +17,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $erro = 'Preencha todos os campos.';
     } else {
         if ($pdo) {
-            $stmt = $pdo->prepare("SELECT id, nome, email, senha, xp FROM usuarios WHERE email = ?");
-            $stmt->execute([$email]);
-            $usuario = $stmt->fetch();
+            try {
+                $stmt = $pdo->prepare("SELECT id, nome, email, senha, xp FROM usuarios WHERE email = ?");
+                $stmt->execute([$email]);
+                $usuario = $stmt->fetch();
 
-            if ($usuario && password_verify($senha, $usuario['senha'])) {
-                $_SESSION['usuario_id'] = $usuario['id'];
-                $_SESSION['usuario_nome'] = $usuario['nome'];
-                $_SESSION['usuario_email'] = $usuario['email'];
-                $_SESSION['usuario_xp'] = (int)$usuario['xp'];
+                if ($usuario && password_verify($senha, $usuario['senha'])) {
+                    $_SESSION['usuario_id'] = $usuario['id'];
+                    $_SESSION['usuario_nome'] = $usuario['nome'];
+                    $_SESSION['usuario_email'] = $usuario['email'];
+                    $_SESSION['usuario_xp'] = (int)$usuario['xp'];
 
-                header("Location: index.php");
-                exit;
-            } else {
-                $erro = 'E-mail ou senha incorretos.';
+                    header("Location: index.php");
+                    exit;
+                } else {
+                    $erro = 'E-mail ou senha incorretos.';
+                }
+            } catch (PDOException $e) {
+                $erro = 'Não foi possível autenticar no momento. Tente novamente em instantes.';
             }
         } else {
             // Modo demonstração / fallback
