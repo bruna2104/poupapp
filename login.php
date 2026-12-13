@@ -37,11 +37,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $erro = 'Não foi possível autenticar no momento. Tente novamente em instantes.';
             }
         } else {
-            // Modo demonstração / fallback
-            $_SESSION['usuario_id'] = 1;
-            $_SESSION['usuario_nome'] = 'Estudante';
-            $_SESSION['usuario_email'] = $email;
-            $_SESSION['usuario_xp'] = 50;
+            // Modo demonstração / fallback (sessão em nuvem ou sem MySQL local)
+            $emailLower = strtolower($email);
+            $contasDemo = [
+                'mariana.souza@escola.edu.br' => ['id' => 2, 'nome' => 'Mariana Souza', 'xp' => 250],
+                'lucas.silva@escola.edu.br'   => ['id' => 1, 'nome' => 'Lucas Silva',   'xp' => 120],
+            ];
+
+            if (isset($contasDemo[$emailLower])) {
+                $_SESSION['usuario_id'] = $contasDemo[$emailLower]['id'];
+                $_SESSION['usuario_nome'] = $contasDemo[$emailLower]['nome'];
+                $_SESSION['usuario_email'] = $emailLower;
+                $_SESSION['usuario_xp'] = $contasDemo[$emailLower]['xp'];
+            } else {
+                $localPart = explode('@', $email)[0] ?? 'Estudante';
+                $nomeAmigavel = ucwords(trim(str_replace(['.', '_', '-'], ' ', $localPart)));
+                $_SESSION['usuario_id'] = 1;
+                $_SESSION['usuario_nome'] = $nomeAmigavel !== '' ? $nomeAmigavel : 'Estudante';
+                $_SESSION['usuario_email'] = $email;
+                $_SESSION['usuario_xp'] = 50;
+            }
+
             header("Location: index.php");
             exit;
         }

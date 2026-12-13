@@ -7,28 +7,40 @@ if (session_status() === PHP_SESSION_NONE) {
     @session_start();
 }
 
-$host = 'localhost';
-$user = 'root';
-$pass = '';
-$dbname = 'poupapp';
+$envHost = getenv('DB_HOST');
+$envPort = getenv('DB_PORT');
+$envUser = getenv('DB_USER');
+$envPass = getenv('DB_PASS');
+$envName = getenv('DB_NAME');
+
+$host = ($envHost !== false && $envHost !== '') ? $envHost : 'localhost';
+$port = ($envPort !== false && $envPort !== '') ? $envPort : '3306';
+$user = ($envUser !== false && $envUser !== '') ? $envUser : 'root';
+$pass = ($envPass !== false) ? $envPass : '';
+$dbname = ($envName !== false && $envName !== '') ? $envName : 'poupapp';
 
 $pdo = null;
 $db_erro = null;
 
+$isRenderSemBanco = (getenv('RENDER') !== false && getenv('RENDER') !== '') && ($envHost === false || $envHost === '');
+
+if (!$isRenderSemBanco) {
 try {
     // 1. Tenta conectar ao MySQL (sem especificar banco ainda, para garantir criação se necessário)
-    $pdo_temp = new PDO("mysql:host=$host;charset=utf8mb4", $user, $pass, [
+    $pdo_temp = new PDO("mysql:host=$host;port=$port;charset=utf8mb4", $user, $pass, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_TIMEOUT => 2
     ]);
 
     // Cria o banco de dados caso não exista
     $pdo_temp->exec("CREATE DATABASE IF NOT EXISTS `$dbname` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
 
     // 2. Conecta diretamente ao banco poupapp
-    $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $user, $pass, [
+    $pdo = new PDO("mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4", $user, $pass, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_TIMEOUT => 2
     ]);
 
     // 3. Cria automaticamente as tabelas necessárias se não existirem (individualmente com fallback sem FK)
@@ -205,6 +217,7 @@ try {
 } catch (Exception $e) {
     $db_erro = $e->getMessage();
     // Continua execução em modo sessão caso o MySQL do XAMPP não esteja iniciado no momento
+}
 }
 
 /**

@@ -1,0 +1,9 @@
+.git
+.gitignore
+specs/
+tests/
+README.md
+*.log
+Thumbs.db
+.vscode/
+.idea/
