@@ -52,137 +52,396 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Entrar - PoupApp</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        .auth-container {
-            max-width: 440px;
-            margin: 50px auto;
+        body.login-body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 16px;
         }
 
-        .auth-card {
+        .auth-split {
+            width: 100%;
+            max-width: 900px;
+            margin: auto;
             background-color: #ffffff;
-            border-radius: 16px;
-            padding: 36px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+            border-radius: 20px;
             border: 1px solid #e2e8f0;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr;
         }
 
-        .auth-card h2 {
-            font-size: 1.6rem;
-            color: #0f172a;
-            margin-bottom: 6px;
+        @media (min-width: 768px) {
+            .auth-split {
+                grid-template-columns: 5fr 6fr;
+            }
         }
 
-        .auth-card p.subtitulo {
-            color: #64748b;
-            font-size: 0.95rem;
-            margin-bottom: 24px;
-        }
-
-        .auth-grid {
+        /* Painel Esquerdo */
+        .auth-brand-panel {
+            background: linear-gradient(155deg, #0f172a 0%, #1e293b 100%);
+            color: #f8fafc;
+            padding: 32px 28px;
             display: flex;
             flex-direction: column;
-            gap: 18px;
+            justify-content: space-between;
+            gap: 28px;
         }
 
-        .form-group label {
+        @media (min-width: 768px) {
+            .auth-brand-panel {
+                padding: 44px 38px;
+            }
+        }
+
+        .brand-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #ffffff;
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-headline {
+            margin-top: 22px;
+            font-size: 1.3rem;
             font-weight: 600;
-            color: #475569;
+            line-height: 1.4;
+            color: #f1f5f9;
+            letter-spacing: -0.01em;
+        }
+
+        .brand-features {
+            list-style: none;
+            margin-top: 26px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .brand-features li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+
+        .brand-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background-color: #94a3b8;
+            flex-shrink: 0;
+        }
+
+        .brand-footer {
+            font-size: 0.78rem;
+            color: #94a3b8;
+            letter-spacing: 0.02em;
+            border-top: 1px solid rgba(148, 163, 184, 0.16);
+            padding-top: 16px;
+        }
+
+        /* Painel Direito */
+        .auth-form-panel {
+            background-color: #ffffff;
+            padding: 32px 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        @media (min-width: 768px) {
+            .auth-form-panel {
+                padding: 44px 42px;
+            }
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
             font-size: 0.85rem;
-            display: block;
+            font-weight: 500;
+            color: #64748b;
+            text-decoration: none;
+            margin-bottom: 24px;
+            width: fit-content;
+            transition: color 0.15s ease;
+        }
+
+        .back-link:hover {
+            color: #0f172a;
+        }
+
+        .auth-form-panel h1 {
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: #0f172a;
+            letter-spacing: -0.02em;
             margin-bottom: 6px;
         }
 
-        .form-group input {
-            width: 100%;
-            border: 1.5px solid #cbd5e1;
-            border-radius: 8px;
-            padding: 12px 14px;
-            font-size: 0.95rem;
-            color: #0f172a;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-
-        .form-group input:focus {
-            border-color: var(--verde);
-            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15);
-        }
-
-        .auth-btn {
-            background-color: var(--verde);
-            color: #ffffff;
-            border: none;
-            border-radius: 10px;
-            padding: 14px 24px;
-            font-weight: 700;
-            font-size: 1rem;
-            cursor: pointer;
-            margin-top: 10px;
-            transition: background-color 0.2s;
-        }
-
-        .auth-btn:hover {
-            background-color: var(--verde-escuro);
+        .auth-subtitle {
+            font-size: 0.92rem;
+            color: #64748b;
+            margin-bottom: 26px;
+            line-height: 1.45;
         }
 
         .auth-erro {
-            background-color: #fee2e2;
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
             color: #b91c1c;
-            padding: 14px 16px;
+            padding: 12px 14px;
             border-radius: 10px;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             margin-bottom: 20px;
             display: flex;
             align-items: center;
             gap: 8px;
         }
 
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 7px;
+        }
+
+        .form-group input {
+            width: 100%;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 0.95rem;
+            color: #0f172a;
+            background-color: #ffffff;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .form-group input:focus {
+            border-color: #0f172a;
+            box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.1);
+        }
+
+        .password-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-wrapper input {
+            padding-right: 78px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 8px;
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+            transition: color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .password-toggle:hover {
+            color: #0f172a;
+            background-color: #f1f5f9;
+        }
+
+        .password-toggle:focus-visible {
+            outline: 2px solid #0f172a;
+            outline-offset: 1px;
+        }
+
+        .auth-btn {
+            background-color: #0f172a;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 13px 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 4px;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .auth-btn:hover {
+            background-color: #1e293b;
+        }
+
+        .auth-btn:active {
+            transform: translateY(1px);
+        }
+
         .auth-rodape {
-            margin-top: 24px;
-            font-size: 0.92rem;
+            margin-top: 22px;
+            font-size: 0.9rem;
             color: #64748b;
             text-align: center;
         }
 
         .auth-rodape a {
-            color: var(--azul);
-            font-weight: 700;
+            color: #0f172a;
+            font-weight: 600;
             text-decoration: none;
         }
 
         .auth-rodape a:hover {
             text-decoration: underline;
         }
+
+        /* Atalho retrátil de demonstração */
+        .demo-details {
+            margin-top: 22px;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 14px;
+        }
+
+        .demo-details summary {
+            list-style: none;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            user-select: none;
+            transition: color 0.15s ease;
+        }
+
+        .demo-details summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .demo-details summary:hover {
+            color: #0f172a;
+        }
+
+        .demo-box {
+            margin-top: 12px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .demo-hint {
+            font-size: 0.78rem;
+            color: #64748b;
+            text-align: center;
+        }
+
+        .demo-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        @media (min-width: 480px) {
+            .demo-actions {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .demo-btn {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #1e293b;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .demo-btn:hover {
+            border-color: #0f172a;
+            background-color: #f1f5f9;
+        }
     </style>
 </head>
-<body>
+<body class="login-body">
 
-    <div class="container auth-container">
+    <main class="auth-split">
+        <section class="auth-brand-panel" aria-label="Apresentação PoupApp">
+            <div>
+                <a href="index.php" class="brand-logo">
+                    <span aria-hidden="true">💡</span>
+                    <span>PoupApp</span>
+                </a>
 
-        <header style="background-color: var(--azul); border-radius: 12px; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
-            <a href="index.php" style="display: flex; align-items: center; gap: 10px; text-decoration: none;">
-                <span style="font-size: 1.5rem;">💡</span>
-                <h1 style="color: white; margin: 0; font-size: 1.4rem; font-weight: bold;">PoupApp</h1>
-            </a>
-            <a href="index.php" style="color: white; text-decoration: none; font-size: 0.9rem; opacity: 0.9;">← Início</a>
-        </header>
+                <p class="brand-headline">Organize hoje as escolhas que constroem sua independência.</p>
 
-        <div class="auth-card">
-            <h2>Bem-vindo de volta! 👋</h2>
-            <p class="subtitulo">Acesse sua conta para continuar sua evolução financeira.</p>
+                <ul class="brand-features">
+                    <li>
+                        <span class="brand-dot" aria-hidden="true"></span>
+                        <span>Metas com extrato</span>
+                    </li>
+                    <li>
+                        <span class="brand-dot" aria-hidden="true"></span>
+                        <span>Simuladores 50-30-20</span>
+                    </li>
+                    <li>
+                        <span class="brand-dot" aria-hidden="true"></span>
+                        <span>Quizzes &amp; Ranking</span>
+                    </li>
+                </ul>
+            </div>
+
+            <footer class="brand-footer">
+                FAISP &bull; Prática de Pesquisa III
+            </footer>
+        </section>
+
+        <section class="auth-form-panel" aria-label="Formulário de login">
+            <a href="index.php" class="back-link">← Voltar ao início</a>
+
+            <h1>Entrar na sua conta</h1>
+            <p class="auth-subtitle">Acesse suas metas, simulações e evolução.</p>
 
             <?php if ($erro): ?>
-                <div class="auth-erro">⚠️ <?php echo htmlspecialchars($erro); ?></div>
+                <div class="auth-erro" role="alert">⚠️ <?php echo htmlspecialchars($erro); ?></div>
             <?php endif; ?>
 
-            <form method="POST" action="login.php" class="auth-grid">
+            <form method="POST" action="login.php" class="auth-form">
                 <div class="form-group">
                     <label for="email">E-mail</label>
-                    <input type="email" id="email" name="email" placeholder="seuemail@exemplo.com" value="<?php echo htmlspecialchars($email ?? ''); ?>" required>
+                    <input type="email" id="email" name="email" placeholder="seuemail@exemplo.com" value="<?php echo htmlspecialchars($email ?? ''); ?>" autocomplete="email" required>
                 </div>
 
                 <div class="form-group">
                     <label for="senha">Senha</label>
-                    <input type="password" id="senha" name="senha" placeholder="••••••••" required>
+                    <div class="password-wrapper">
+                        <input type="password" id="senha" name="senha" placeholder="••••••••" autocomplete="current-password" required>
+                        <button type="button" id="toggle-senha" class="password-toggle" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button>
+                    </div>
                 </div>
 
                 <button type="submit" class="auth-btn">Entrar na minha conta</button>
@@ -191,9 +450,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <p class="auth-rodape">
                 Ainda não tem conta? <a href="cadastro.php">Cadastre-se grátis</a>
             </p>
-        </div>
 
-    </div>
+            <details class="demo-details">
+                <summary>🎓 Conta de demonstração (Avaliação)</summary>
+                <div class="demo-box">
+                    <p class="demo-hint">Preenchimento rápido (senha: <code>123456</code>)</p>
+                    <div class="demo-actions">
+                        <button type="button" class="demo-btn" data-demo-email="mariana.souza@escola.edu.br">Mariana Souza</button>
+                        <button type="button" class="demo-btn" data-demo-email="lucas.silva@escola.edu.br">Lucas Silva</button>
+                    </div>
+                </div>
+            </details>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            const senhaInput = document.getElementById('senha');
+            const toggleBtn = document.getElementById('toggle-senha');
+            const emailInput = document.getElementById('email');
+
+            if (senhaInput && toggleBtn) {
+                toggleBtn.addEventListener('click', function () {
+                    const isPassword = senhaInput.type === 'password';
+                    senhaInput.type = isPassword ? 'text' : 'password';
+                    toggleBtn.textContent = isPassword ? 'Ocultar' : 'Mostrar';
+                    toggleBtn.setAttribute('aria-label', isPassword ? 'Ocultar senha' : 'Mostrar senha');
+                    toggleBtn.setAttribute('aria-pressed', isPassword ? 'true' : 'false');
+                });
+            }
+
+            document.querySelectorAll('[data-demo-email]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    if (emailInput && senhaInput) {
+                        emailInput.value = btn.getAttribute('data-demo-email') || '';
+                        senhaInput.value = '123456';
+                        emailInput.focus();
+                    }
+                });
+            });
+        })();
+    </script>
 
 </body>
 </html>
