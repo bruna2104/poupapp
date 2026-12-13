@@ -19,7 +19,7 @@
 | **Simulador do Futuro** | Efeito do lanche e Regra 50-30-20 da mesada | `Implementado (Baseline)` | [`features/simulador/spec.md`](features/simulador/spec.md) |
 | **Quizzes & Gamificação**| Quizzes com feedback didático, pontuação e XP | `Concluído` | [`features/quizzes/spec.md`](features/quizzes/spec.md) |
 | **Dicas Financeiras** | Pílulas de microlearning, filtros e desafios | `Concluído` | [`features/dicas/spec.md`](features/dicas/spec.md) |
-| **Documentação BNCC** | Página institucional de avaliação acadêmica | `Implementado (Baseline)` | [`features/sobre/spec.md`](features/sobre/spec.md) |
+| **Documentação BNCC** | Página institucional de avaliação acadêmica | `Concluído` | [`features/sobre/spec.md`](features/sobre/spec.md) |
 
 ---
 

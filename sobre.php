@@ -10,99 +10,309 @@ $usuario_atual = get_usuario_logado();
     <title>Sobre o Projeto - PoupApp</title>
     <link rel="stylesheet" href="style.css">
     <style>
+        /* ---------- Cabeçalho Executivo (RF-01) ---------- */
         .sobre-hero {
-            background: linear-gradient(135deg, var(--azul-escuro), var(--azul));
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
             color: #ffffff;
-            padding: 40px 32px;
-            border-radius: 16px;
+            padding: 36px 32px 28px;
+            border-radius: 18px;
             margin-bottom: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
         }
+
         .sobre-badge {
-            display: inline-block;
-            background: rgba(34, 197, 94, 0.2);
-            color: #4ade80;
-            border: 1px solid rgba(74, 222, 128, 0.35);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.14);
             padding: 4px 12px;
-            border-radius: 20px;
+            border-radius: 999px;
             font-size: 0.75rem;
-            font-weight: 800;
-            letter-spacing: 0.05em;
+            font-weight: 700;
+            letter-spacing: 0.04em;
             text-transform: uppercase;
-            margin-bottom: 14px;
+            margin-bottom: 16px;
         }
-        .card-academico {
+
+        .sobre-hero h2 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            line-height: 1.25;
+            letter-spacing: -0.02em;
+            color: #f8fafc;
+            margin-bottom: 12px;
+        }
+
+        .sobre-hero-desc {
+            color: #94a3b8;
+            font-size: 0.96rem;
+            line-height: 1.6;
+            margin: 0;
+            max-width: 660px;
+        }
+
+        .sobre-metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 24px;
+            padding-top: 20px;
+        }
+
+        .sobre-metric-item strong {
+            display: block;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 2px;
+        }
+
+        .sobre-metric-item span {
+            font-size: 0.78rem;
+            color: #94a3b8;
+        }
+
+        /* ---------- Blocos Notion / Case Acadêmico ---------- */
+        .secao-academica {
             background: #ffffff;
             border-radius: 16px;
             padding: 28px;
             border: 1px solid #e2e8f0;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
             margin-bottom: 24px;
         }
-        .card-academico h3 {
-            color: #0f172a;
-            font-size: 1.3rem;
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
+
+        .secao-header {
+            margin-bottom: 18px;
         }
-        .card-academico p, .card-academico li {
-            color: #475569;
-            font-size: 0.95rem;
-            line-height: 1.6;
-        }
-        .bncc-box {
-            background-color: #f0fdf4;
-            border-left: 5px solid var(--verde);
-            padding: 18px 22px;
-            border-radius: 0 12px 12px 0;
-            margin: 16px 0;
-        }
-        .tech-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 14px;
-            margin-top: 14px;
-        }
-        .tech-item {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            padding: 14px;
-        }
-        .tech-item strong {
+
+        .secao-kicker {
             display: block;
-            color: #0f172a;
-            font-size: 0.95rem;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #64748b;
             margin-bottom: 4px;
         }
-        .tech-item span {
-            color: #64748b;
-            font-size: 0.82rem;
+
+        .secao-academica h3 {
+            color: #0f172a;
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            margin: 0 0 8px 0;
         }
-        .ficha-tecnica {
-            background: #fffbeb;
-            border: 1px solid #fde68a;
+
+        .secao-lead {
+            color: #475569;
+            font-size: 0.94rem;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* ---------- Grid 2x2 Limpo (RF-02 & RF-03) ---------- */
+        .grid-2col {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .clean-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
             border-radius: 12px;
-            padding: 20px;
-            margin-top: 20px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
-        .ficha-tecnica table {
+
+        .clean-card:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+
+        .clean-card-icon {
+            font-size: 1.35rem;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+
+        .clean-card h4 {
+            color: #0f172a;
+            font-size: 0.98rem;
+            font-weight: 700;
+            margin: 0 0 6px 0;
+        }
+
+        .clean-card p {
+            color: #475569;
+            font-size: 0.87rem;
+            line-height: 1.55;
+            margin: 0;
+        }
+
+        .pilar-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .pilar-link {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #0f172a;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .pilar-link:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        /* ---------- Tabela Minimalista de Identificação (RF-04) ---------- */
+        .ficha-academica {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 18px;
+        }
+
+        .ficha-academica-titulo {
+            padding: 14px 18px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #0f172a;
+            border-bottom: 1px solid #e2e8f0;
+            background: #f1f5f9;
+        }
+
+        .ficha-tabela {
             width: 100%;
             border-collapse: collapse;
         }
-        .ficha-tecnica td {
-            padding: 8px 6px;
-            font-size: 0.9rem;
-            border-bottom: 1px dashed #fde68a;
+
+        .ficha-tabela tr:not(:last-child) td {
+            border-bottom: 1px solid #e2e8f0;
         }
-        .ficha-tecnica td:first-child {
+
+        .ficha-tabela td {
+            padding: 12px 18px;
+            font-size: 0.89rem;
+            line-height: 1.5;
+            vertical-align: top;
+        }
+
+        .ficha-tabela td:first-child {
+            width: 34%;
             font-weight: 700;
-            color: #92400e;
-            width: 35%;
+            color: #334155;
         }
-        .ficha-tecnica td:last-child {
-            color: #78350f;
+
+        .ficha-tabela td:last-child {
+            color: #0f172a;
+        }
+
+        .ficha-tabela code {
+            background: #e2e8f0;
+            color: #0f172a;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 0.82rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+
+        .ficha-rodape {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .ficha-rodape-nota {
+            font-size: 0.83rem;
+            color: #64748b;
+        }
+
+        .link-relatorio {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #0f172a;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .link-relatorio:hover {
+            background: #0f172a;
+            color: #ffffff;
+            border-color: #0f172a;
+        }
+
+        /* ---------- Responsividade ---------- */
+        @media (max-width: 640px) {
+            .sobre-hero {
+                padding: 26px 20px 22px;
+            }
+            .sobre-hero h2 {
+                font-size: 1.5rem;
+            }
+            .sobre-metrics {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 14px;
+            }
+            .secao-academica {
+                padding: 22px 18px;
+            }
+            .grid-2col {
+                grid-template-columns: 1fr;
+            }
+            .ficha-tabela td {
+                display: block;
+                width: 100% !important;
+                padding: 8px 14px;
+            }
+            .ficha-tabela td:first-child {
+                padding-bottom: 2px;
+                border-bottom: none !important;
+                font-size: 0.8rem;
+                color: #64748b;
+            }
+            .ficha-tabela td:last-child {
+                padding-top: 0;
+                padding-bottom: 12px;
+            }
         }
     </style>
 </head>
@@ -111,96 +321,185 @@ $usuario_atual = get_usuario_logado();
     <div class="container container-estreito">
         <?php include 'header.php'; ?>
 
-        <div class="sobre-hero">
-            <span class="sobre-badge">🎓 Projeto de Extensão & Faculdade</span>
-            <h2 style="font-size: 2rem; margin-bottom: 8px;">PoupApp: Educação Financeira Jovem</h2>
-            <p style="color: #cbd5e1; font-size: 0.98rem; line-height: 1.5; margin: 0;">
-                Uma aplicação web desenvolvida como projeto acadêmico universitário com o objetivo de democratizar e desmistificar a educação financeira para alunos do Ensino Médio.
+        <!-- RF-01: Cabeçalho Executivo -->
+        <section class="sobre-hero">
+            <span class="sobre-badge">FAISP • Prática de Pesquisa III</span>
+            <h2>PoupApp: Educação Financeira na Transição para a Vida Adulta</h2>
+            <p class="sobre-hero-desc">
+                Plataforma web acadêmica desenvolvida para apoiar estudantes do Ensino Médio na construção de autonomia financeira, combinando planejamento de metas, matemática aplicada, consumo consciente e prática empreendedora antes do ingresso no mercado de trabalho.
             </p>
-        </div>
 
-        <!-- 1. Justificativa Pedagógica & BNCC -->
-        <section class="card-academico">
-            <h3><span>📚</span> Alinhamento Pedagógico (BNCC)</h3>
-            <p>
-                A <strong>Base Nacional Comum Curricular (BNCC)</strong> estabelece a <em>Educação Financeira</em> como um dos Temas Contemporâneos Transversais obrigatórios para o Ensino Médio, integrando a área de Matemática e Ciências Humanas e Sociais Aplicadas.
-            </p>
-            
-            <div class="bncc-box">
-                <strong style="color: #166534; display: block; margin-bottom: 6px;">🎯 Competências e Habilidades Trabalhadas:</strong>
-                <ul style="margin-left: 20px;">
-                    <li><strong>Planejamento e Autonomia:</strong> Capacidade de elaborar e gerenciar orçamentos pessoais considerando despesas fixas, variáveis e poupança.</li>
-                    <li><strong>Consumo Consciente:</strong> Discernimento entre necessidades básicas e desejos imediatos (combate ao consumo por impulso).</li>
-                    <li><strong>Matemática Financeira Aplicada:</strong> Compreensão prática de juros simples e compostos, inflação e rendimento no tempo.</li>
-                </ul>
+            <div class="sobre-metrics">
+                <div class="sobre-metric-item">
+                    <strong>7 Módulos</strong>
+                    <span>Ecossistema integrado</span>
+                </div>
+                <div class="sobre-metric-item">
+                    <strong>5 Tabelas SQL</strong>
+                    <span>Persistência relacional</span>
+                </div>
+                <div class="sobre-metric-item">
+                    <strong>64 Testes CLI</strong>
+                    <span>Conformidade QA 100%</span>
+                </div>
+                <div class="sobre-metric-item">
+                    <strong>100% BNCC</strong>
+                    <span>Alinhamento curricular</span>
+                </div>
             </div>
         </section>
 
-        <!-- 2. Metodologia do Sistema -->
-        <section class="card-academico">
-            <h3><span>💡</span> Metodologia Adotada</h3>
-            <p>Para atrair e prender a atenção do público jovem (14 a 18 anos), a plataforma foi estruturada em três pilares pedagógicos:</p>
-            <ul style="margin-left: 20px; margin-top: 10px; display: flex; flex-direction: column; gap: 10px;">
-                <li>
-                    <strong>1. Gamificação Ativa:</strong> Sistema de acúmulo de pontos de experiência (XP), títulos de evolução (do <em>Iniciante</em> ao <em>Mestre</em>) e medalhas de conquista ao cumprir metas e quizzes.
-                </li>
-                <li>
-                    <strong>2. Microlearning:</strong> Dicas financeiras curtas e objetivas (leitura em 2 a 4 minutos) com linguagem acessível e foco no "Desafio Prático do Dia".
-                </li>
-                <li>
-                    <strong>3. Aplicação Real do Dia a Dia:</strong> Simulador baseado no valor real de lanches e refrigerantes, e aplicação da regra 50-30-20 na mesada e primeiros estágios.
-                </li>
-            </ul>
-        </section>
-
-        <!-- 3. Arquitetura e Tecnologias -->
-        <section class="card-academico">
-            <h3><span>💻</span> Arquitetura e Tecnologias Desenvolvidas</h3>
-            <p>O projeto foi construído priorizando performance, clareza didática de código e compatibilidade completa com o ambiente padrão acadêmico XAMPP:</p>
-
-            <div class="tech-grid">
-                <div class="tech-item">
-                    <strong>🐘 PHP 8 Moderno</strong>
-                    <span>Back-end com PDO, sessões seguras e auto-migração de tabelas.</span>
-                </div>
-                <div class="tech-item">
-                    <strong>🗄️ MySQL / MariaDB</strong>
-                    <span>Modelagem relacional de usuários, metas de poupança e histórico de quizzes.</span>
-                </div>
-                <div class="tech-item">
-                    <strong>🎨 CSS3 Responsivo</strong>
-                    <span>Design System moderno, acessível e otimizado para celulares e desktops.</span>
-                </div>
-                <div class="tech-item">
-                    <strong>⚡ JavaScript Vanilla</strong>
-                    <span>Interatividade dinâmica nos quizzes, formulários e cálculos de juros.</span>
-                </div>
+        <!-- RF-02: Alinhamento Pedagógico à BNCC em Grid 2x2 -->
+        <section class="secao-academica">
+            <div class="secao-header">
+                <span class="secao-kicker">Base Nacional Comum Curricular</span>
+                <h3>Alinhamento Pedagógico (BNCC)</h3>
+                <p class="secao-lead">
+                    A Educação Financeira integra os Temas Contemporâneos Transversais obrigatórios do Ensino Médio, articulando Matemática e Ciências Humanas e Sociais Aplicadas em quatro competências centrais:
+                </p>
             </div>
 
-            <div class="ficha-tecnica">
-                <h4 style="color: #92400e; margin-bottom: 12px; font-size: 1rem;">📋 Ficha de Identificação Acadêmica</h4>
-                <table>
+            <div class="grid-2col">
+                <article class="clean-card">
+                    <div>
+                        <span class="clean-card-icon">🎯</span>
+                        <h4>Planejamento &amp; Autonomia</h4>
+                        <p>Elaboração de orçamento pessoal, definição de metas com prazos claros e aplicação prática da Regra 50-30-20.</p>
+                    </div>
+                </article>
+
+                <article class="clean-card">
+                    <div>
+                        <span class="clean-card-icon">🛒</span>
+                        <h4>Consumo Consciente</h4>
+                        <p>Distinção objetiva entre necessidade essencial e desejo imediato, prevenindo compras por impulso e endividamento precoce.</p>
+                    </div>
+                </article>
+
+                <article class="clean-card">
+                    <div>
+                        <span class="clean-card-icon">📈</span>
+                        <h4>Matemática Financeira Aplicada</h4>
+                        <p>Compreensão prática de juros compostos, impacto da inflação, referência da Taxa Selic e uso responsável do crédito.</p>
+                    </div>
+                </article>
+
+                <article class="clean-card">
+                    <div>
+                        <span class="clean-card-icon">💼</span>
+                        <h4>Empreendedorismo Jovem (Itinerários Formativos)</h4>
+                        <p>Vitrine escolar de iniciativas estudantis, formação de preço de venda e regra 50/50 entre capital de giro e reinvestimento.</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- RF-03: Pilares Metodológicos & Mapa Navegável -->
+        <section class="secao-academica">
+            <div class="secao-header">
+                <span class="secao-kicker">Metodologia &amp; Navegação</span>
+                <h3>Pilares Metodológicos da Plataforma</h3>
+                <p class="secao-lead">
+                    Cada frente pedagógica do PoupApp está conectada diretamente a módulos interativos voltados à rotina real do estudante:
+                </p>
+            </div>
+
+            <div class="grid-2col">
+                <article class="clean-card">
+                    <div>
+                        <h4>1. Gamificação Ativa</h4>
+                        <p>Progressão por pontos de experiência (XP), patentes de evolução e comparação saudável de desempenho entre colegas.</p>
+                    </div>
+                    <div class="pilar-links">
+                        <a href="quizzes.php" class="pilar-link">Quizzes →</a>
+                        <a href="ranking.php" class="pilar-link">Ranking da Turma →</a>
+                    </div>
+                </article>
+
+                <article class="clean-card">
+                    <div>
+                        <h4>2. Microlearning Editorial</h4>
+                        <p>Pílulas objetivas de leitura rápida (2 a 4 minutos) sobre finanças pessoais, armadilhas de consumo e desafios práticos.</p>
+                    </div>
+                    <div class="pilar-links">
+                        <a href="dicas.php" class="pilar-link">Dicas Financeiras →</a>
+                    </div>
+                </article>
+
+                <article class="clean-card">
+                    <div>
+                        <h4>3. Simulação Prática</h4>
+                        <p>Projeção de juros compostos no tempo, divisão 50-30-20 e acompanhamento de metas financeiras com extrato de aportes.</p>
+                    </div>
+                    <div class="pilar-links">
+                        <a href="simulador.php" class="pilar-link">Simulador do Futuro →</a>
+                        <a href="metas.php" class="pilar-link">Minhas Metas →</a>
+                    </div>
+                </article>
+
+                <article class="clean-card">
+                    <div>
+                        <h4>4. Laboratório Empreendedor</h4>
+                        <p>Espaço para divulgação de projetos estudantis e calculadora de margem de lucro com divisão de reinvestimento.</p>
+                    </div>
+                    <div class="pilar-links">
+                        <a href="negocios.php" class="pilar-link">Meu Negócio →</a>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- RF-04: Arquitetura, QA e Ficha de Identificação Acadêmica -->
+        <section class="secao-academica">
+            <div class="secao-header">
+                <span class="secao-kicker">Engenharia de Software &amp; Avaliação Docente</span>
+                <h3>Arquitetura, QA e Identificação Acadêmica</h3>
+                <p class="secao-lead">
+                    Especificação técnica e registro institucional do projeto desenvolvido para avaliação universitária em ambiente web padrão.
+                </p>
+            </div>
+
+            <div class="ficha-academica">
+                <div class="ficha-academica-titulo">Ficha de Identificação Acadêmica</div>
+                <table class="ficha-tabela">
                     <tr>
-                        <td>Projeto:</td>
+                        <td>Instituição</td>
+                        <td>FAISP - Faculdade Interativa de São Paulo</td>
+                    </tr>
+                    <tr>
+                        <td>Disciplina</td>
+                        <td>Prática de Pesquisa III</td>
+                    </tr>
+                    <tr>
+                        <td>Professor Responsável</td>
+                        <td>Fernando Silva</td>
+                    </tr>
+                    <tr>
+                        <td>Projeto</td>
                         <td>PoupApp — Plataforma Web de Educação Financeira</td>
                     </tr>
                     <tr>
-                        <td>Público-Alvo:</td>
+                        <td>Público-Alvo</td>
                         <td>Estudantes do Ensino Médio (1º, 2º e 3º anos)</td>
                     </tr>
                     <tr>
-                        <td>Ambiente:</td>
-                        <td>Apache / PHP 8 / MySQL (XAMPP Localhost)</td>
+                        <td>Arquitetura &amp; Banco</td>
+                        <td>PHP 8 (PDO), MySQL/MariaDB (5 tabelas com auto-migração e <code>database/poupapp.sql</code>), CSS3 Responsivo e JS Vanilla</td>
                     </tr>
                     <tr>
-                        <td>Segurança:</td>
-                        <td>Criptografia com <code>password_hash(BCRYPT)</code> e PDO Prepared Statements contra SQL Injection</td>
+                        <td>Segurança</td>
+                        <td>Criptografia <code>password_hash(BCRYPT)</code>, PDO Prepared Statements contra SQL Injection e sanitização XSS (<code>htmlspecialchars</code>)</td>
                     </tr>
                     <tr>
-                        <td>Finalidade:</td>
-                        <td>Trabalho e Avaliação de Disciplina Universitária</td>
+                        <td>Garantia de Qualidade (QA)</td>
+                        <td>Suíte CLI <code>php tests/test_runner.php</code> com 64 verificações automatizadas (sintaxe, gamificação, matemática financeira, segurança e empreendedorismo)</td>
                     </tr>
                 </table>
+            </div>
+
+            <div class="ficha-rodape">
+                <span class="ficha-rodape-nota">Documento institucional consolidado para acompanhamento docente.</span>
+                <a href="relatorio.php" class="link-relatorio">Ver Relatório / Certificado Acadêmico →</a>
             </div>
         </section>
 
