@@ -17,7 +17,7 @@ if ($is_logado) {
     // 1. Dados do Aluno Logado
     $aluno_id = (int)$usuario_atual['id'];
     $data_inicio = date('d/m/Y');
-    
+
     if ($pdo) {
         $stmt_user = $pdo->prepare("SELECT nome, email, xp, criado_em FROM usuarios WHERE id = ?");
         $stmt_user->execute([$aluno_id]);
@@ -54,14 +54,14 @@ if ($is_logado) {
 
     $aluno_matricula = "PA-" . str_pad($aluno_id, 5, "0", STR_PAD_LEFT);
 
-    // Formata quizzes do usuário
-    $quizzes_realizados = [];
+    // Formata quizzes do usuário (melhor desempenho por quiz_id)
     $quizzes_processados = [];
     foreach ($historico_quizzes_raw as $hq) {
         $qid = (int)$hq['quiz_id'];
-        if (!isset($quizzes_processados[$qid]) || $quizzes_processados[$qid]['acertos'] < $hq['acertos']) {
+        if (!isset($quizzes_processados[$qid]) || $quizzes_processados[$qid]['acertos'] < (int)$hq['acertos']) {
             $nome_quiz = $quizzes_catalogo[$qid]['titulo'] ?? ("Desafio #" . $qid);
             $quizzes_processados[$qid] = [
+                'quiz_id' => $qid,
                 'titulo' => $nome_quiz,
                 'acertos' => (int)$hq['acertos'],
                 'total' => (int)$hq['total_perguntas'],
@@ -104,22 +104,25 @@ if ($is_logado) {
         ]
     ];
 
-    $quizzes_realizados = [
-        [
+    $quizzes_processados = [
+        1 => [
+            'quiz_id' => 1,
             'titulo' => 'Básico de Poupança',
             'acertos' => 3,
             'total' => 3,
             'xp' => 20,
             'data' => date('d/m/Y', strtotime('-20 days'))
         ],
-        [
+        2 => [
+            'quiz_id' => 2,
             'titulo' => 'Consumo Consciente',
             'acertos' => 3,
             'total' => 3,
             'xp' => 25,
             'data' => date('d/m/Y', strtotime('-12 days'))
         ],
-        [
+        3 => [
+            'quiz_id' => 3,
             'titulo' => 'Juros e Investimentos',
             'acertos' => 2,
             'total' => 3,
@@ -127,6 +130,7 @@ if ($is_logado) {
             'data' => date('d/m/Y', strtotime('-3 days'))
         ]
     ];
+    $quizzes_realizados = array_values($quizzes_processados);
 }
 
 // Consolidação de Cálculos de Gamificação
@@ -228,352 +232,424 @@ $data_emissao = date('d/m/Y \à\s H:i');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Relatório de Desempenho & Certificado - PoupApp</title>
+    <title>Relatório de Desempenho &amp; Certificado - PoupApp</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        /* Barra de Ações (Tela) */
+        /* ===================================================
+           BARRA SUPERIOR LIMPA (SOMENTE TELA — RF-01)
+           =================================================== */
         .action-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
             gap: 12px;
-            margin-bottom: 24px;
+            margin-bottom: 18px;
             background: #ffffff;
-            padding: 16px 20px;
+            padding: 12px 18px;
             border-radius: 12px;
             border: 1px solid #e2e8f0;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
         }
         .btn-action {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 10px 20px;
+            padding: 9px 18px;
             border-radius: 8px;
-            font-size: 0.95rem;
+            font-size: 0.88rem;
             font-weight: 700;
             text-decoration: none;
             cursor: pointer;
-            border: none;
-            transition: all 0.2s;
+            border: 1px solid transparent;
+            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        }
+        .btn-voltar {
+            background-color: #f8fafc;
+            border-color: #e2e8f0;
+            color: #1e293b;
+        }
+        .btn-voltar:hover {
+            background-color: #f1f5f9;
+            border-color: #cbd5e1;
+            color: #0f172a;
         }
         .btn-imprimir {
-            background-color: var(--verde);
+            background-color: #0f172a;
             color: #ffffff;
         }
         .btn-imprimir:hover {
-            background-color: var(--verde-escuro);
-            transform: translateY(-1px);
+            background-color: #1e293b;
         }
-        .btn-voltar {
-            background-color: #f1f5f9;
-            color: #475569;
+
+        /* Aviso discreto para visitantes / modo demonstração */
+        .banner-aviso-guest {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 3px solid #0f172a;
+            color: #334155;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
-        .btn-voltar:hover {
-            background-color: #e2e8f0;
+        .banner-aviso-guest a {
+            color: #0f172a;
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+
+        /* ===================================================
+           FOLHA OFICIAL DO CERTIFICADO / DOCUMENTO (RF-02)
+           =================================================== */
+        .doc-certificado {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-top: 5px solid #0f172a;
+            border-radius: 10px;
+            padding: 32px 38px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+            margin-bottom: 36px;
             color: #1e293b;
         }
 
-        /* Banner de aviso para visitantes / modo convidado */
-        .banner-aviso-guest {
-            background-color: #eff6ff;
-            border-left: 5px solid #3b82f6;
-            color: #1e40af;
-            padding: 16px 20px;
-            border-radius: 8px;
-            margin-bottom: 24px;
-            font-size: 0.92rem;
-            line-height: 1.5;
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-        }
-        .banner-aviso-guest a {
-            color: #1d4ed8;
-            font-weight: 700;
-            text-decoration: underline;
-        }
-
-        /* Folha do Documento Acadêmico */
-        .doc-certificado {
-            background: #ffffff;
-            border: 2px solid #cbd5e1;
-            border-radius: 16px;
-            padding: 40px 48px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
-            margin-bottom: 40px;
-            position: relative;
-        }
-
-        /* Cabeçalho Oficial */
+        /* Cabeçalho Institucional */
         .doc-header {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: space-between;
-            border-bottom: 2px solid #1e3c72;
-            padding-bottom: 24px;
-            margin-bottom: 28px;
+            border-bottom: 1.5px solid #0f172a;
+            padding-bottom: 18px;
+            margin-bottom: 20px;
             gap: 20px;
+            flex-wrap: wrap;
         }
-        .doc-brand {
-            display: flex;
-            align-items: center;
-            gap: 14px;
+        .doc-brand-inst {
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: #0f172a;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            margin-bottom: 2px;
         }
-        .doc-brand-icon {
-            font-size: 2.8rem;
+        .doc-brand-disc {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 8px;
         }
         .doc-title h2 {
-            font-size: 1.5rem;
-            color: #1e3c72;
+            font-size: 1.42rem;
+            color: #0f172a;
             font-weight: 800;
-            letter-spacing: -0.01em;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
             margin-bottom: 4px;
-            text-transform: uppercase;
         }
         .doc-title p {
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             color: #64748b;
             font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.02em;
         }
         .doc-header-tag {
             text-align: right;
-            font-size: 0.8rem;
-            color: #475569;
-            line-height: 1.4;
+            font-size: 0.75rem;
+            color: #334155;
+            line-height: 1.55;
             background: #f8fafc;
-            padding: 10px 16px;
+            padding: 9px 14px;
             border-radius: 8px;
             border: 1px solid #e2e8f0;
+            font-variant-numeric: tabular-nums;
+        }
+        .doc-header-tag code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-weight: 700;
+            color: #0f172a;
+            background: #e2e8f0;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-size: 0.72rem;
         }
 
-        /* Seção de Identificação */
+        /* Títulos de Seção */
+        .doc-section {
+            margin-bottom: 18px;
+        }
         .doc-section-title {
-            font-size: 1.05rem;
+            font-size: 0.78rem;
             font-weight: 800;
-            color: #1e3c72;
+            color: #0f172a;
             text-transform: uppercase;
-            letter-spacing: 0.04em;
-            border-left: 4px solid var(--azul);
-            padding-left: 10px;
-            margin: 28px 0 16px 0;
+            letter-spacing: 0.07em;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 5px;
+            margin: 0 0 10px 0;
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 8px;
         }
+        .doc-section-sub {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+
+        /* Identificação do Estudante (RF-03) */
         .identificacao-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 14px;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 10px 16px;
             background: #f8fafc;
             border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 18px 20px;
+            border-radius: 8px;
+            padding: 12px 16px;
+            break-inside: avoid;
         }
         .ident-item label {
             display: block;
-            font-size: 0.72rem;
+            font-size: 0.66rem;
             font-weight: 700;
             color: #64748b;
             text-transform: uppercase;
-            margin-bottom: 3px;
+            letter-spacing: 0.05em;
+            margin-bottom: 2px;
         }
         .ident-item span {
-            font-size: 0.98rem;
+            font-size: 0.88rem;
             font-weight: 700;
             color: #0f172a;
+            word-break: break-word;
+            font-variant-numeric: tabular-nums;
+        }
+        .ident-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: #0f172a;
+        }
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: #16a34a;
+            display: inline-block;
         }
 
-        /* Painel Consolidado de Gamificação e Finanças */
+        /* 4 KPIs Uniformes e Limpos (RF-03) */
         .kpi-cards-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 14px;
-            margin-top: 14px;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            break-inside: avoid;
         }
         .kpi-card {
             background: #ffffff;
             border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 16px;
-            text-align: center;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-        }
-        .kpi-card.destaque-nivel {
-            background: linear-gradient(135deg, #f0fdf4, #dcfce7);
-            border-color: #86efac;
-        }
-        .kpi-card.destaque-xp {
-            background: linear-gradient(135deg, #fefce8, #fef08a);
-            border-color: #fde047;
-        }
-        .kpi-card.destaque-dinheiro {
-            background: linear-gradient(135deg, #eff6ff, #dbeafe);
-            border-color: #bfdbfe;
-        }
-        .kpi-card-icon {
-            font-size: 1.6rem;
-            margin-bottom: 4px;
+            border-radius: 8px;
+            padding: 12px 14px;
+            text-align: left;
+            font-variant-numeric: tabular-nums;
         }
         .kpi-card-label {
-            font-size: 0.72rem;
+            font-size: 0.68rem;
             text-transform: uppercase;
+            letter-spacing: 0.05em;
             font-weight: 700;
             color: #64748b;
             margin-bottom: 4px;
         }
         .kpi-card-value {
-            font-size: 1.35rem;
+            font-size: 1.2rem;
             font-weight: 800;
             color: #0f172a;
+            line-height: 1.2;
+            font-variant-numeric: tabular-nums;
+        }
+        .kpi-card-value.kpi-nivel {
+            font-size: 1.02rem;
         }
         .kpi-card-sub {
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             color: #64748b;
             margin-top: 3px;
+            font-variant-numeric: tabular-nums;
         }
 
-        /* Tabelas Oficiais */
+        /* Tabelas Enxutas (RF-04) */
         .tabela-relatorio {
             width: 100%;
             border-collapse: collapse;
-            font-size: 0.88rem;
-            margin-top: 12px;
+            font-size: 0.82rem;
             border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            overflow: hidden;
+            font-variant-numeric: tabular-nums;
         }
         .tabela-relatorio th {
-            background: #f1f5f9;
-            color: #334155;
+            background: #f8fafc;
+            color: #0f172a;
             font-weight: 700;
             text-transform: uppercase;
-            font-size: 0.75rem;
-            letter-spacing: 0.04em;
-            padding: 10px 14px;
+            font-size: 0.68rem;
+            letter-spacing: 0.05em;
+            padding: 8px 10px;
             text-align: left;
-            border-bottom: 2px solid #cbd5e1;
+            border-bottom: 1.5px solid #0f172a;
         }
         .tabela-relatorio td {
-            padding: 10px 14px;
+            padding: 7px 10px;
             border-bottom: 1px solid #f1f5f9;
             color: #1e293b;
         }
-        .tabela-relatorio tr:last-child td {
+        .tabela-relatorio tbody tr:last-child td {
             border-bottom: none;
         }
-        .tabela-relatorio tr:nth-child(even) td {
-            background-color: #fbfcfe;
+        .tabela-relatorio tfoot td {
+            background: #f8fafc;
+            border-top: 1px solid #cbd5e1;
+            font-weight: 700;
+            color: #0f172a;
+            padding: 8px 10px;
         }
         .badge-status {
             display: inline-block;
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             font-weight: 700;
-            padding: 3px 8px;
+            padding: 2px 8px;
             border-radius: 999px;
             white-space: nowrap;
+            border: 1px solid transparent;
         }
         .status-sucesso {
-            background-color: #dcfce7;
-            color: #15803d;
+            background-color: #f0fdf4;
+            border-color: #bbf7d0;
+            color: #166534;
         }
         .status-ativo {
-            background-color: #dbeafe;
-            color: #1d4ed8;
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+            color: #334155;
+        }
+        .status-pendente {
+            background-color: #ffffff;
+            border-color: #e2e8f0;
+            color: #64748b;
         }
 
-        /* Grade de Medalhas / Badges */
-        .medalhas-relatorio-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 12px;
-            margin-top: 12px;
-        }
-        .medalha-item {
+        /* Medalhas em Chips Horizontais Compactos (RF-04) */
+        .medalhas-chips-wrap {
             display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .medalha-chip {
+            display: inline-flex;
             align-items: center;
-            gap: 10px;
-            padding: 10px 14px;
-            border-radius: 10px;
+            gap: 6px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            line-height: 1.2;
             border: 1px solid #e2e8f0;
-            background: #ffffff;
         }
-        .medalha-item.desbloqueada {
-            border-color: #bbf7d0;
-            background: #f0fdf4;
-        }
-        .medalha-item.bloqueada {
-            opacity: 0.55;
+        .medalha-chip.desbloqueada {
             background: #f8fafc;
-            border-style: dashed;
-        }
-        .medalha-icon {
-            font-size: 1.7rem;
-            line-height: 1;
-        }
-        .medalha-info h4 {
-            font-size: 0.83rem;
+            border-color: #0f172a;
             color: #0f172a;
             font-weight: 700;
-            margin-bottom: 2px;
         }
-        .medalha-info p {
-            font-size: 0.72rem;
-            color: #64748b;
-            line-height: 1.25;
+        .medalha-chip.bloqueada {
+            background: #ffffff;
+            border-style: dashed;
+            border-color: #cbd5e1;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+        .medalha-chip-check {
+            color: #16a34a;
+            font-weight: 800;
+            font-size: 0.75rem;
         }
 
-        /* Campo Formal de Assinaturas */
+        /* Campo Formal de Assinaturas (RF-05) */
         .doc-assinaturas {
             display: flex;
             justify-content: space-between;
-            gap: 40px;
-            margin-top: 55px;
-            padding-top: 15px;
+            gap: 44px;
+            margin-top: 38px;
+            padding-top: 10px;
             page-break-inside: avoid;
+            break-inside: avoid;
         }
         .campo-assinatura {
             flex: 1;
             text-align: center;
         }
         .linha-assinatura {
-            border-top: 1.5px solid #334155;
-            margin-bottom: 8px;
+            border-top: 1.2px solid #0f172a;
+            margin-bottom: 7px;
         }
         .campo-assinatura .nome-assinante {
-            font-size: 0.92rem;
+            font-size: 0.88rem;
             font-weight: 800;
             color: #0f172a;
+            margin-bottom: 2px;
         }
         .campo-assinatura .cargo-assinante {
-            font-size: 0.78rem;
-            color: #64748b;
-            text-transform: uppercase;
+            font-size: 0.72rem;
+            color: #475569;
             font-weight: 600;
+            line-height: 1.35;
         }
 
         /* Rodapé Oficial */
         .doc-footer {
-            margin-top: 40px;
-            padding-top: 18px;
+            margin-top: 24px;
+            padding-top: 12px;
             border-top: 1px solid #e2e8f0;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 10px;
-            font-size: 0.75rem;
+            gap: 8px;
+            font-size: 0.72rem;
             color: #64748b;
+            font-variant-numeric: tabular-nums;
         }
         .doc-footer-selo {
-            display: flex;
-            align-items: center;
-            gap: 6px;
             font-weight: 700;
-            color: #1e3c72;
+            color: #0f172a;
+        }
+        .doc-footer code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            color: #0f172a;
+            font-weight: 700;
+        }
+
+        /* Responsividade em Tela */
+        @media (max-width: 768px) {
+            .doc-certificado {
+                padding: 22px 18px;
+            }
+            .kpi-cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .doc-header-tag {
+                text-align: left;
+                width: 100%;
+            }
+            .doc-assinaturas {
+                flex-direction: column;
+                gap: 28px;
+            }
         }
 
         /* ===================================================
@@ -582,7 +658,12 @@ $data_emissao = date('d/m/Y \à\s H:i');
         @media print {
             @page {
                 size: A4 portrait;
-                margin: 12mm 15mm;
+                margin: 10mm 12mm;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
 
             body {
@@ -590,7 +671,7 @@ $data_emissao = date('d/m/Y \à\s H:i');
                 background-image: none !important;
                 padding: 0 !important;
                 margin: 0 !important;
-                color: #000000 !important;
+                color: #0f172a !important;
             }
 
             .container {
@@ -600,62 +681,68 @@ $data_emissao = date('d/m/Y \à\s H:i');
                 margin: 0 !important;
             }
 
-            /* Oculta totalmente menus, botões de ação e alertas de navegação */
+            /* Oculta totalmente cabeçalho do site, barra de ações, avisos e botões */
             .main-header,
             .action-bar,
             .banner-aviso-guest,
             .nav-dropdown,
             .no-print,
-            button,
-            a[href^="index.php"],
-            a[href^="login.php"],
-            a[href^="cadastro.php"] {
+            button {
                 display: none !important;
             }
 
-            /* Estilização da Folha para Impressão */
+            /* Folha A4 com borda limpa #0f172a */
             .doc-certificado {
                 box-shadow: none !important;
-                border: 2px solid #1e3c72 !important;
-                border-radius: 8px !important;
-                padding: 24px 28px !important;
+                border: 1.5px solid #0f172a !important;
+                border-top: 5px solid #0f172a !important;
+                border-radius: 0 !important;
+                padding: 18px 22px !important;
                 margin: 0 !important;
                 width: 100% !important;
                 box-sizing: border-box !important;
             }
 
             .doc-header {
-                padding-bottom: 16px !important;
-                margin-bottom: 20px !important;
+                padding-bottom: 12px !important;
+                margin-bottom: 14px !important;
             }
 
-            .doc-section-title {
-                margin: 20px 0 10px 0 !important;
+            .doc-section {
+                margin-bottom: 12px !important;
+            }
+
+            .kpi-cards-grid {
+                grid-template-columns: repeat(4, 1fr) !important;
+                gap: 8px !important;
             }
 
             .kpi-card {
-                border: 1px solid #cbd5e1 !important;
-                box-shadow: none !important;
+                padding: 9px 10px !important;
             }
 
             .tabela-relatorio th,
-            .tabela-relatorio td {
-                padding: 7px 10px !important;
+            .tabela-relatorio td,
+            .tabela-relatorio tfoot td {
+                padding: 5px 8px !important;
+                font-size: 0.76rem !important;
             }
 
-            .medalha-item {
-                border: 1px solid #cbd5e1 !important;
-                background: #ffffff !important;
+            .medalha-chip {
+                padding: 3px 9px !important;
+                font-size: 0.72rem !important;
             }
 
             .doc-assinaturas {
-                margin-top: 45px !important;
+                margin-top: 28px !important;
+                gap: 36px !important;
                 page-break-inside: avoid !important;
                 break-inside: avoid !important;
             }
 
             .doc-footer {
-                margin-top: 25px !important;
+                margin-top: 16px !important;
+                padding-top: 10px !important;
             }
         }
     </style>
@@ -665,193 +752,201 @@ $data_emissao = date('d/m/Y \à\s H:i');
     <div class="container">
         <?php include 'header.php'; ?>
 
-        <!-- Barra de Ações (Visível apenas na tela) -->
+        <!-- Barra Superior Limpa (Somente Tela — RF-01) -->
         <div class="action-bar no-print">
             <a href="index.php" class="btn-action btn-voltar">
                 <span>←</span> Voltar ao Painel
             </a>
-            <div style="display: flex; gap: 10px; align-items: center;">
-                <button type="button" onclick="window.print()" class="btn-action btn-imprimir">
-                    <span>🖨️</span> Imprimir / Salvar PDF
-                </button>
-            </div>
+            <button type="button" onclick="window.print()" class="btn-action btn-imprimir">
+                <span>🖨️</span> Imprimir / Salvar PDF
+            </button>
         </div>
 
         <?php if (!$is_logado): ?>
-            <!-- Aviso Educacional para Modo Visitante -->
+            <!-- Aviso discreto para Modo Visitante / Demonstração -->
             <div class="banner-aviso-guest no-print">
-                <span style="font-size: 1.4rem;">💡</span>
+                <span>ℹ️</span>
                 <div>
-                    <strong>Modo de Demonstração Acadêmica:</strong> Você está visualizando o modelo com dados pedagógicos simulados. 
-                    Para salvar seu progresso real, acumular pontos de XP e emitir certificados oficiais em seu nome, 
-                    <a href="login.php">faça login</a> ou <a href="cadastro.php">crie sua conta gratuita</a>.
+                    <strong>Modo de Demonstração:</strong> visualizando modelo ilustrativo com dados pedagógicos simulados.
+                    Para emitir o documento oficial com seu progresso real, <a href="login.php">faça login</a> ou <a href="cadastro.php">crie sua conta</a>.
                 </div>
             </div>
         <?php endif; ?>
 
         <!-- FOLHA OFICIAL DO CERTIFICADO / RELATÓRIO ACADÊMICO -->
         <article class="doc-certificado">
-            
-            <!-- Cabeçalho Oficial -->
+
+            <!-- Cabeçalho Institucional Oficial (RF-02) -->
             <header class="doc-header">
-                <div class="doc-brand">
-                    <span class="doc-brand-icon">🎓</span>
-                    <div class="doc-title">
-                        <h2>Relatório de Desempenho & Certificado</h2>
-                        <p>Programa de Educação Financeira Escolar • PoupApp</p>
-                    </div>
+                <div class="doc-title">
+                    <div class="doc-brand-inst">FAISP - Faculdade Interativa de São Paulo</div>
+                    <div class="doc-brand-disc">Prática de Pesquisa III</div>
+                    <h2>Relatório de Desempenho &amp; Certificado</h2>
+                    <p>PoupApp • Educação Financeira para o Ensino Médio</p>
                 </div>
                 <div class="doc-header-tag">
                     <div><strong>BNCC:</strong> EM13MAT303 • EM13CHS102</div>
                     <div><strong>Emissão:</strong> <?php echo htmlspecialchars($data_emissao); ?></div>
-                    <div><strong>Autenticação:</strong> <code><?php echo htmlspecialchars($codigo_autenticacao); ?></code></div>
+                    <div><strong>Autenticidade:</strong> <code><?php echo htmlspecialchars($codigo_autenticacao); ?></code></div>
                 </div>
             </header>
 
-            <!-- 1. Identificação do Aluno -->
-            <section>
-                <div class="doc-section-title">
-                    <span>👤</span> 1. Identificação do Estudante
-                </div>
+            <!-- 1. Identificação do Estudante (RF-03) -->
+            <section class="doc-section">
+                <h3 class="doc-section-title">
+                    <span>1. Identificação do Estudante</span>
+                </h3>
                 <div class="identificacao-grid">
                     <div class="ident-item">
-                        <label>Nome Completo do Aluno</label>
+                        <label>Estudante</label>
                         <span><?php echo htmlspecialchars($aluno_nome); ?></span>
                     </div>
                     <div class="ident-item">
-                        <label>Registro / Matrícula</label>
+                        <label>Matrícula</label>
                         <span><?php echo htmlspecialchars($aluno_matricula); ?></span>
                     </div>
                     <div class="ident-item">
-                        <label>E-mail Cadastrado</label>
+                        <label>E-mail</label>
                         <span><?php echo htmlspecialchars($aluno_email); ?></span>
                     </div>
                     <div class="ident-item">
-                        <label>Data de Início no Programa</label>
+                        <label>Início no Programa</label>
                         <span><?php echo htmlspecialchars($data_inicio); ?></span>
                     </div>
                     <div class="ident-item">
-                        <label>Situação no Curso</label>
-                        <span style="color: #16a34a;">● Matrícula Regular / Ativo</span>
+                        <label>Situação</label>
+                        <span class="ident-status"><span class="status-dot"></span> Regular / Ativo</span>
                     </div>
                 </div>
             </section>
 
-            <!-- 2. Consolidação de Gamificação e Desempenho -->
-            <section>
-                <div class="doc-section-title">
-                    <span>🏆</span> 2. Consolidação de Gamificação e Aprendizado
-                </div>
+            <!-- 2. Indicadores Consolidados (4 KPIs Uniformes — RF-03) -->
+            <section class="doc-section">
+                <h3 class="doc-section-title">
+                    <span>2. Indicadores Consolidados de Desempenho</span>
+                </h3>
                 <div class="kpi-cards-grid">
-                    <div class="kpi-card destaque-nivel">
-                        <div class="kpi-card-icon"><?php echo $aluno_nivel['badge']; ?></div>
+                    <div class="kpi-card">
                         <div class="kpi-card-label">Nível de Domínio</div>
-                        <div class="kpi-card-value" style="font-size: 1.15rem; color: <?php echo $aluno_nivel['cor']; ?>;">
-                            <?php echo htmlspecialchars($aluno_nivel['titulo']); ?>
+                        <div class="kpi-card-value kpi-nivel">
+                            <?php echo $aluno_nivel['badge'] . ' ' . htmlspecialchars($aluno_nivel['titulo']); ?>
                         </div>
-                        <div class="kpi-card-sub">Evolução do Estudante</div>
+                        <div class="kpi-card-sub">Classificação atual</div>
                     </div>
-                    
-                    <div class="kpi-card destaque-xp">
-                        <div class="kpi-card-icon">⭐</div>
-                        <div class="kpi-card-label">Pontuação Total</div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-card-label">Pontuação Total (XP)</div>
                         <div class="kpi-card-value"><?php echo $aluno_xp; ?> XP</div>
                         <div class="kpi-card-sub">Experiência acumulada</div>
                     </div>
 
-                    <div class="kpi-card destaque-dinheiro">
-                        <div class="kpi-card-icon">💰</div>
+                    <div class="kpi-card">
                         <div class="kpi-card-label">Economizado em Metas</div>
                         <div class="kpi-card-value">R$ <?php echo number_format($total_economizado, 2, ',', '.'); ?></div>
                         <div class="kpi-card-sub"><?php echo $taxa_geral_economia; ?>% do montante planejado</div>
                     </div>
 
                     <div class="kpi-card">
-                        <div class="kpi-card-icon">🎯</div>
-                        <div class="kpi-card-label">Metas Cumpridas</div>
-                        <div class="kpi-card-value"><?php echo $metas_concluidas; ?> / <?php echo $total_metas; ?></div>
-                        <div class="kpi-card-sub"><?php echo $metas_ativas; ?> meta(s) em andamento</div>
+                        <div class="kpi-card-label">Desempenho Geral</div>
+                        <div class="kpi-card-value"><?php echo $aproveitamento_quizzes; ?>%</div>
+                        <div class="kpi-card-sub"><?php echo $total_quizzes_concluidos; ?>/<?php echo count($quizzes_catalogo); ?> quizzes • <?php echo $metas_concluidas; ?>/<?php echo $total_metas; ?> metas</div>
                     </div>
                 </div>
             </section>
 
-            <!-- 3. Avaliação Teórica e Quizzes Realizados -->
-            <section>
-                <div class="doc-section-title">
-                    <span>📝</span> 3. Avaliação Teórica & Quizzes de Educação Financeira
-                </div>
-                <?php if (!empty($quizzes_realizados)): ?>
-                    <table class="tabela-relatorio">
-                        <thead>
+            <!-- 3. Avaliação Teórica e Quizzes (RF-04) -->
+            <section class="doc-section">
+                <h3 class="doc-section-title">
+                    <span>3. Avaliação Teórica &amp; Quizzes de Educação Financeira</span>
+                    <span class="doc-section-sub"><?php echo $total_quizzes_concluidos; ?> de <?php echo count($quizzes_catalogo); ?> desafios concluídos</span>
+                </h3>
+                <table class="tabela-relatorio">
+                    <thead>
+                        <tr>
+                            <th>Desafio / Módulo</th>
+                            <th style="text-align: center;">Perguntas</th>
+                            <th style="text-align: center;">Acertos</th>
+                            <th style="text-align: center;">Aproveitamento</th>
+                            <th style="text-align: center;">XP Ganho</th>
+                            <th style="text-align: center;">Conclusão</th>
+                            <th style="text-align: center;">Situação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($quizzes_catalogo as $qid => $q_cat):
+                            $q_real = $quizzes_processados[$qid] ?? null;
+                            if ($q_real):
+                                $perc = ($q_real['total'] > 0) ? round(($q_real['acertos'] / $q_real['total']) * 100, 1) : 0;
+                        ?>
                             <tr>
-                                <th>Desafio / Módulo</th>
-                                <th style="text-align: center;">Perguntas</th>
-                                <th style="text-align: center;">Acertos</th>
-                                <th style="text-align: center;">Aproveitamento</th>
-                                <th style="text-align: center;">XP Ganho</th>
-                                <th style="text-align: center;">Conclusão</th>
-                                <th style="text-align: center;">Situação</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach ($quizzes_realizados as $q): 
-                                $perc = ($q['total'] > 0) ? round(($q['acertos'] / $q['total']) * 100, 1) : 0;
-                            ?>
-                                <tr>
-                                    <td><strong><?php echo htmlspecialchars($q['titulo']); ?></strong></td>
-                                    <td style="text-align: center;"><?php echo $q['total']; ?></td>
-                                    <td style="text-align: center; font-weight: 700; color: #16a34a;"><?php echo $q['acertos']; ?></td>
-                                    <td style="text-align: center; font-weight: 700;"><?php echo $perc; ?>%</td>
-                                    <td style="text-align: center;">+<?php echo $q['xp']; ?> XP</td>
-                                    <td style="text-align: center; color: #64748b;"><?php echo htmlspecialchars($q['data']); ?></td>
-                                    <td style="text-align: center;">
-                                        <?php if ($perc >= 70): ?>
-                                            <span class="badge-status status-sucesso">Aprovado</span>
-                                        <?php else: ?>
-                                            <span class="badge-status status-ativo">Em Progresso</span>
-                                        <?php endif; ?>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                        <tfoot>
-                            <tr style="background: #f8fafc; font-weight: 700;">
-                                <td>Média Geral Consolidada</td>
-                                <td style="text-align: center;"><?php echo $total_questoes; ?></td>
-                                <td style="text-align: center; color: #16a34a;"><?php echo $total_acertos; ?></td>
-                                <td style="text-align: center; color: #1e3c72;"><?php echo $aproveitamento_quizzes; ?>%</td>
-                                <td style="text-align: center;">+<?php echo $total_xp_quizzes; ?> XP</td>
-                                <td colspan="2" style="text-align: center;">
-                                    <?php echo ($aproveitamento_quizzes >= 70) ? 'Excelente Letramento Teórico' : 'Participação Ativa'; ?>
+                                <td><strong><?php echo htmlspecialchars($q_cat['titulo']); ?></strong></td>
+                                <td style="text-align: center;"><?php echo $q_real['total']; ?></td>
+                                <td style="text-align: center; font-weight: 700;"><?php echo $q_real['acertos']; ?></td>
+                                <td style="text-align: center; font-weight: 700;"><?php echo $perc; ?>%</td>
+                                <td style="text-align: center;">+<?php echo $q_real['xp']; ?> XP</td>
+                                <td style="text-align: center; color: #64748b;"><?php echo htmlspecialchars($q_real['data']); ?></td>
+                                <td style="text-align: center;">
+                                    <?php if ($perc >= 70): ?>
+                                        <span class="badge-status status-sucesso">Aprovado</span>
+                                    <?php else: ?>
+                                        <span class="badge-status status-ativo">Em Progresso</span>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
-                        </tfoot>
-                    </table>
-                <?php else: ?>
-                    <p style="color: #64748b; font-size: 0.9rem; padding: 12px 0;">
-                        Nenhum quiz avaliativo foi realizado até o momento. Acesse a aba <strong>Quizzes & Desafios</strong> para registrar seu aproveitamento teórico.
-                    </p>
-                <?php endif; ?>
+                        <?php else: ?>
+                            <tr>
+                                <td style="color: #64748b;"><?php echo htmlspecialchars($q_cat['titulo']); ?></td>
+                                <td style="text-align: center; color: #64748b;"><?php echo $q_cat['perguntas']; ?></td>
+                                <td style="text-align: center; color: #94a3b8;">—</td>
+                                <td style="text-align: center; color: #94a3b8;">—</td>
+                                <td style="text-align: center; color: #94a3b8;">0 / <?php echo $q_cat['xp_max']; ?> XP</td>
+                                <td style="text-align: center; color: #94a3b8;">—</td>
+                                <td style="text-align: center;">
+                                    <span class="badge-status status-pendente">Pendente</span>
+                                </td>
+                            </tr>
+                        <?php endif; endforeach; ?>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td>Média Geral Consolidada (<?php echo $total_quizzes_concluidos; ?> concluído<?php echo $total_quizzes_concluidos === 1 ? '' : 's'; ?>)</td>
+                            <td style="text-align: center;"><?php echo $total_questoes; ?></td>
+                            <td style="text-align: center;"><?php echo $total_acertos; ?></td>
+                            <td style="text-align: center;"><?php echo $aproveitamento_quizzes; ?>%</td>
+                            <td style="text-align: center;">+<?php echo $total_xp_quizzes; ?> XP</td>
+                            <td colspan="2" style="text-align: center;">
+                                <?php
+                                if ($total_quizzes_concluidos === 0) {
+                                    echo 'Aguardando realização';
+                                } else {
+                                    echo ($aproveitamento_quizzes >= 70) ? 'Letramento Teórico Satisfatório' : 'Participação Ativa';
+                                }
+                                ?>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
             </section>
 
-            <!-- 4. Planejamento Orçamentário e Metas Poupadas -->
-            <section>
-                <div class="doc-section-title">
-                    <span>🎯</span> 4. Planejamento Orçamentário & Metas Financeiras
-                </div>
+            <!-- 4. Planejamento Orçamentário e Metas Financeiras (RF-04) -->
+            <section class="doc-section">
+                <h3 class="doc-section-title">
+                    <span>4. Planejamento Orçamentário &amp; Metas Financeiras</span>
+                    <span class="doc-section-sub"><?php echo $metas_concluidas; ?> concluída(s) • <?php echo $metas_ativas; ?> ativa(s)</span>
+                </h3>
                 <?php if (!empty($lista_metas)): ?>
                     <table class="tabela-relatorio">
                         <thead>
                             <tr>
                                 <th>Objetivo Planejado</th>
-                                <th style="text-align: right;">Alvo Previsto</th>
+                                <th style="text-align: right;">Valor Alvo</th>
                                 <th style="text-align: right;">Valor Guardado</th>
                                 <th style="text-align: center;">Progresso</th>
                                 <th style="text-align: center;">Situação</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($lista_metas as $meta): 
+                            <?php foreach ($lista_metas as $meta):
                                 $v_alvo = floatval($meta['valor_total'] ?? 0);
                                 $v_guardado = floatval($meta['valor_guardado'] ?? 0);
                                 $pct = ($v_alvo > 0) ? min(100, round(($v_guardado / $v_alvo) * 100, 1)) : 0;
@@ -860,15 +955,13 @@ $data_emissao = date('d/m/Y \à\s H:i');
                                 <tr>
                                     <td><strong><?php echo htmlspecialchars($meta['nome']); ?></strong></td>
                                     <td style="text-align: right;">R$ <?php echo number_format($v_alvo, 2, ',', '.'); ?></td>
-                                    <td style="text-align: right; font-weight: 700; color: #15803d;">R$ <?php echo number_format($v_guardado, 2, ',', '.'); ?></td>
-                                    <td style="text-align: center;">
-                                        <div style="font-weight: 700; font-size: 0.85rem;"><?php echo $pct; ?>%</div>
-                                    </td>
+                                    <td style="text-align: right; font-weight: 700;">R$ <?php echo number_format($v_guardado, 2, ',', '.'); ?></td>
+                                    <td style="text-align: center; font-weight: 700;"><?php echo $pct; ?>%</td>
                                     <td style="text-align: center;">
                                         <?php if ($concluida): ?>
-                                            <span class="badge-status status-sucesso">Meta Atingida 🎉</span>
+                                            <span class="badge-status status-sucesso">Concluída</span>
                                         <?php else: ?>
-                                            <span class="badge-status status-ativo">Poupando ⏳</span>
+                                            <span class="badge-status status-ativo">Em Andamento</span>
                                         <?php endif; ?>
                                     </td>
                                 </tr>
@@ -876,41 +969,38 @@ $data_emissao = date('d/m/Y \à\s H:i');
                         </tbody>
                     </table>
                 <?php else: ?>
-                    <p style="color: #64748b; font-size: 0.9rem; padding: 12px 0;">
-                        Nenhuma meta cadastrada no momento. Cadastre objetivos em <strong>Minhas Metas</strong> para demonstrar sua capacidade de planejamento e poupança.
+                    <p style="color: #64748b; font-size: 0.84rem; padding: 6px 0;">
+                        Nenhuma meta cadastrada no momento. Cadastre objetivos em <strong>Minhas Metas</strong> para registrar sua capacidade de planejamento.
                     </p>
                 <?php endif; ?>
             </section>
 
-            <!-- 5. Conquistas e Medalhas de Competência -->
-            <section>
-                <div class="doc-section-title">
-                    <span>🏅</span> 5. Medalhas e Habilidades Comprovadas (<?php echo $total_medalhas_ganhas; ?>/<?php echo count($medalhas); ?> Conquistadas)
-                </div>
-                <div class="medalhas-relatorio-grid">
+            <!-- 5. Medalhas e Habilidades Comprovadas em Chips Horizontais (RF-04) -->
+            <section class="doc-section">
+                <h3 class="doc-section-title">
+                    <span>5. Medalhas e Habilidades Comprovadas</span>
+                    <span class="doc-section-sub"><?php echo $total_medalhas_ganhas; ?>/<?php echo count($medalhas); ?> conquistadas</span>
+                </h3>
+                <div class="medalhas-chips-wrap">
                     <?php foreach ($medalhas as $med): ?>
-                        <div class="medalha-item <?php echo $med['desbloqueada'] ? 'desbloqueada' : 'bloqueada'; ?>">
-                            <div class="medalha-icon"><?php echo $med['icone']; ?></div>
-                            <div class="medalha-info">
-                                <h4>
-                                    <?php echo htmlspecialchars($med['titulo']); ?>
-                                    <?php if ($med['desbloqueada']): ?>
-                                        <span style="color: #16a34a; font-size: 0.75rem;">✓</span>
-                                    <?php endif; ?>
-                                </h4>
-                                <p><?php echo htmlspecialchars($med['descricao']); ?></p>
-                            </div>
-                        </div>
+                        <span class="medalha-chip <?php echo $med['desbloqueada'] ? 'desbloqueada' : 'bloqueada'; ?>"
+                              title="<?php echo htmlspecialchars($med['descricao']); ?>">
+                            <span><?php echo $med['icone']; ?></span>
+                            <span><?php echo htmlspecialchars($med['titulo']); ?></span>
+                            <?php if ($med['desbloqueada']): ?>
+                                <span class="medalha-chip-check">✓</span>
+                            <?php endif; ?>
+                        </span>
                     <?php endforeach; ?>
                 </div>
             </section>
 
-            <!-- 6. Campos Formais de Assinatura (Docente / Avaliador e Aluno) -->
+            <!-- 6. Assinaturas Formais (RF-05) -->
             <section class="doc-assinaturas">
                 <div class="campo-assinatura">
                     <div class="linha-assinatura"></div>
-                    <div class="nome-assinante">Professor(a) / Avaliador(a) Pedagógico(a)</div>
-                    <div class="cargo-assinante">Responsável pela Disciplina / Projeto PoupApp</div>
+                    <div class="nome-assinante">Prof. Fernando Silva</div>
+                    <div class="cargo-assinante">Prática de Pesquisa III • FAISP - Faculdade Interativa de São Paulo</div>
                 </div>
 
                 <div class="campo-assinatura">
@@ -923,11 +1013,10 @@ $data_emissao = date('d/m/Y \à\s H:i');
             <!-- Rodapé Institucional -->
             <footer class="doc-footer">
                 <div class="doc-footer-selo">
-                    <span>🏛️</span>
-                    <span>Documento oficial de avaliação pedagógica • PoupApp Educação Financeira</span>
+                    FAISP - Faculdade Interativa de São Paulo • PoupApp Educação Financeira
                 </div>
                 <div>
-                    Certificação emitida em <?php echo htmlspecialchars($data_emissao); ?> • Autenticidade: <code><?php echo htmlspecialchars($codigo_autenticacao); ?></code>
+                    Emitido em <?php echo htmlspecialchars($data_emissao); ?> • Autenticidade: <code><?php echo htmlspecialchars($codigo_autenticacao); ?></code>
                 </div>
             </footer>
 
