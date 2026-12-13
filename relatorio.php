@@ -9,7 +9,8 @@ $is_logado = ($usuario_atual !== null);
 $quizzes_catalogo = [
     1 => ['titulo' => 'Básico de Poupança', 'perguntas' => 3, 'xp_max' => 20, 'icone' => '🐷'],
     2 => ['titulo' => 'Consumo Consciente', 'perguntas' => 3, 'xp_max' => 25, 'icone' => '🛒'],
-    3 => ['titulo' => 'Juros e Investimentos', 'perguntas' => 3, 'xp_max' => 30, 'icone' => '📈']
+    3 => ['titulo' => 'Juros e Investimentos', 'perguntas' => 3, 'xp_max' => 30, 'icone' => '📈'],
+    4 => ['titulo' => 'Primeiro Salário & Vida Adulta', 'perguntas' => 3, 'xp_max' => 35, 'icone' => '💼']
 ];
 
 if ($is_logado) {
