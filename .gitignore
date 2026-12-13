@@ -1,0 +1,32 @@
+# Sistema Operacional (Windows / macOS / Linux)
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+desktop.ini
+.DS_Store
+.AppleDouble
+.LSOverride
+*~
+
+# IDEs e Editores
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+
+# Logs e Arquivos Temporários
+*.log
+*.tmp
+*.temp
+*.bak
+*.cache
+php_errorlog
+error_log
+
+# XAMPP / PHP / Dependências locais
+vendor/
+.env
+.env.local
+composer.phar
